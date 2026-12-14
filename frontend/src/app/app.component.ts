@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {AfterViewInit, Component} from '@angular/core';
 import {BehaviorSubject, combineLatest, EMPTY, forkJoin, Observable, of, timer} from 'rxjs';
 import {catchError, filter, mergeMap, switchMap} from 'rxjs/operators';
 import {ApiService, DiskSpace, Hash, SessionStatus, State, Torrent, ViewTorrent} from './api.service';
@@ -7,6 +7,30 @@ import {FocusService} from './focus.service';
 import {DialogService} from 'primeng/dynamicdialog';
 import {PluginEnableComponent} from './components/plugin-enable/plugin-enable.component';
 import {LocationSuggestionsService} from './location-suggestions.service';
+import {AddTorrentMagnetInputComponent} from './components/add-torrent-menu/add-torrent-magnet-input/add-torrent-magnet-input.component';
+
+/**
+ * Reads a magnet link from a `?magnet=` page address, as opened by the iOS "Add to Storm" shortcut.
+ * Everything after `magnet=` is used, so the link works whether or not it was URL encoded.
+ * Returns null when the address has no magnet link.
+ */
+export function magnetFromLocation(search: string): string | null {
+  const prefix = '?magnet=';
+  if (!search || !search.startsWith(prefix)) {
+    return null;
+  }
+
+  let value = search.substring(prefix.length).trim();
+  if (/^magnet%3a/i.test(value)) {
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      return null;
+    }
+  }
+
+  return value.startsWith('magnet:') ? value : null;
+}
 
 type OptionalState = State | null;
 
@@ -16,7 +40,7 @@ type OptionalState = State | null;
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit {
   sortByField: keyof Torrent = null;
   sortReverse = false;
 
@@ -193,6 +217,29 @@ export class AppComponent {
         this.stateInView = onlyStateInView || null;
       }
     );
+  }
+
+  /**
+   * Opens the Add Magnet dialog when Storm is opened with `?magnet=<magnet link>`.
+   */
+  ngAfterViewInit(): void {
+    const magnet = magnetFromLocation(window.location.search);
+    if (magnet === null) {
+      return;
+    }
+
+    // Remove the magnet from the address so reloading the page does not open the dialog again
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+
+    // Open after the first render has been checked
+    setTimeout(() => this.dialogService.open(AddTorrentMagnetInputComponent, {
+      showHeader: false,
+      closable: true,
+      closeOnEscape: true,
+      dismissableMask: true,
+      styleClass: 't-dialog-responsive',
+      data: {url: magnet},
+    }));
   }
 
   public trackBy(index: number, torrent: Hash): string {

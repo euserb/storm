@@ -128,6 +128,35 @@ Click **Add**. If Deluge refuses the torrent (for example, because it's already 
 
 Paste a magnet link or an `http(s)://` link into the search box. The button on the left of the box changes to a magnet or link icon. Click it to open the add dialog with the link already filled in.
 
+### Adding from an iPhone with a Shortcut
+
+Safari on the iPhone can't open magnet links in Storm when you tap them. A Shortcut adds **Add to Storm** to the share menu instead. Sharing a magnet link to it opens Storm with the Add Magnet dialog already filled in. From there it works as if you had pasted the link yourself: open **Torrent Options** if you want, then tap **Add**.
+
+#### Create the shortcut (once)
+
+1. Open the **Shortcuts** app, tap **+**, and rename the new shortcut **Add to Storm**.
+2. Open the shortcut's details (**ⓘ**, or the menu next to its name) and turn on **Show in Share Sheet**.
+3. The first action now reads *Receive … input from Share Sheet*. Tap the input types and keep only **URLs** and **Text**. Under *If there's no input*, choose **Get Clipboard**.
+4. Add the action **URL Encode**. It should read *Encode **Shortcut Input***.
+5. Add the action **Text**. Type your Storm address followed by `/?magnet=`, for example `http://192.168.50.30:8221/?magnet=`. Directly after it, with no space, insert the variable **URL Encoded Text**.
+6. Add the action **Open URLs**. It should read *Open **Text***.
+7. Tap **Done**.
+
+If Storm runs under a base path (`STORM_BASE_PATH`), include it, for example `https://example.com/storm/?magnet=`.
+
+#### Use it
+
+1. In Safari, long-press a magnet link and tap **Share…**.
+2. Choose **Add to Storm**. The first time, it may be at the end of the row of actions; use **Edit Actions** to make it a favourite.
+3. Storm opens with the magnet link filled in. Check the options and tap **Add**.
+
+If **Add to Storm** isn't offered for a link, long-press it, tap **Copy**, then run **Add to Storm** from the Shortcuts app or a widget. With nothing shared, it uses the copied link.
+
+Notes:
+
+- Storm opens in Safari even if you added it to the home screen. iOS doesn't let links open home-screen web apps.
+- Any page or tool can use the same address: `http://<storm>/?magnet=<URL-encoded magnet link>`. Reloading the page afterwards doesn't open the dialog again.
+
 ### Torrent options
 
 Each add dialog has a collapsed **Torrent Options** section. Leave it closed to use Deluge's defaults.
