@@ -21,7 +21,9 @@ export function magnetFromLocation(search: string): string | null {
   }
 
   let value = search.substring(prefix.length).trim();
-  if (/^magnet%3a/i.test(value)) {
+  // A plain magnet link starts with "magnet:?". Anything else was URL encoded, either fully (magnet%3A%3F...)
+  // or partly: the iOS Shortcuts "URL Encode" action keeps the colon, giving magnet:%3Fxt%3D...
+  if (!value.startsWith('magnet:?')) {
     try {
       value = decodeURIComponent(value);
     } catch {
