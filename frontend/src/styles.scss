@@ -11,6 +11,14 @@ body {
   font-size: .9rem;
 }
 
+// iOS Safari zooms into any text field smaller than 16px when it is tapped, and does not zoom back out.
+// Use 16px for form fields on touch screens so the page keeps its scale.
+@media (pointer: coarse) {
+  input, select, textarea, .p-inputtext {
+    font-size: 16px !important;
+  }
+}
+
 .p-progressbar .p-progressbar-value {
   background: #5f6e82;
   font-size: .8rem;
