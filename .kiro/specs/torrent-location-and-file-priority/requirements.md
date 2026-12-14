@@ -11,6 +11,8 @@ Both capabilities extend the existing torrent card and torrent details dialog, a
 
 The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). The design phase will determine which new endpoints are needed to move torrent storage and to list and prioritise files.
 
+File priorities target Deluge 2.x (`DELUGE_RPC_VERSION=v2`). Deluge 1.3 uses a different set of priorities and a different RPC call, so it is out of scope for file priorities. Moving storage works with both versions.
+
 ## Glossary
 
 - **Storm_UI**: The Angular frontend located in `frontend/src/app`.
@@ -21,9 +23,10 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 - **Location_Dialog**: The Storm_UI dialog used to view and edit the Download_Location of one Torrent.
 - **File_List**: The Storm_UI view that lists the files of one Torrent together with the priority of each file.
 - **Torrent_File**: A single file contained in a Torrent, identified by its path relative to the Torrent root and its index.
-- **File_Priority**: The download priority of a Torrent_File. The allowed values are Skip, Normal, High and Highest.
-- **Skip**: The File_Priority that corresponds to the Deluge option "Do Not Download", meaning the Torrent_File is not downloaded.
-- **Mobile_Viewport**: A viewport narrower than 768 px, matching the PrimeFlex `md` breakpoint already used by Storm_UI.
+- **File_Priority**: The download priority of a Torrent_File. The allowed values are the Priority_Options.
+- **Priority_Options**: The file priority choices offered by the Deluge 2.x UI: Skip (0), Low (1), Normal (4), High (7). Deluge 2 displays other stored values as 1–3 Low and 5–7 High.
+- **Skip**: The File_Priority with value 0, meaning the Torrent_File is not downloaded.
+- **Mobile_Viewport**: A viewport no wider than 750 px, matching the breakpoint already used by `.t-dialog-responsive` and other Storm_UI styles.
 - **Design_Language**: The existing Storm_UI visual conventions: PrimeNG components, PrimeFlex layout utilities, Font Awesome icons, text-style buttons, and tooltips on icon buttons.
 
 ## Requirements
@@ -48,7 +51,7 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 1. WHEN the user submits a new Download_Location in the Location_Dialog, THE Storm_API SHALL call the move storage operation of the Deluge_Daemon API with the Torrent and the submitted path.
 2. WHEN the Deluge_Daemon receives the move storage request, THE Deluge_Daemon SHALL move the existing data of the Torrent to the submitted path.
 3. THE Storm_API SHALL delegate all movement of Torrent data to the Deluge_Daemon and perform no file system operations on the Torrent data.
-4. WHEN the Deluge_Daemon accepts the move request, THE Storm_UI SHALL close the Location_Dialog and display a success message.
+4. WHEN the Deluge_Daemon accepts the move request, THE Storm_UI SHALL close the Location_Dialog and refresh the Torrent card, which shows the Moving state while Deluge_Daemon moves the data.
 5. WHEN the move completes, THE Storm_UI SHALL display the new Download_Location in the Location_Dialog the next time the dialog opens.
 6. IF the submitted Download_Location is empty or contains only whitespace, THEN THE Storm_UI SHALL disable the submit control and keep the Location_Dialog open.
 7. IF the submitted Download_Location is identical to the current Download_Location, THEN THE Storm_UI SHALL disable the submit control.
@@ -77,7 +80,7 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 
 #### Acceptance Criteria
 
-1. THE File_List SHALL offer exactly the following File_Priority values for each Torrent_File, labelled as in Deluge: Skip (Do Not Download), Normal, High and Highest.
+1. THE File_List SHALL offer exactly the Priority_Options for each Torrent_File, with the same labels as the Deluge 2 UI: Skip, Low, Normal and High.
 2. WHEN the user selects a File_Priority for a Torrent_File, THE Storm_API SHALL set that File_Priority on the Deluge_Daemon for that Torrent_File.
 3. WHEN the Deluge_Daemon accepts the change, THE File_List SHALL display the new File_Priority for the Torrent_File.
 4. WHEN the user changes the File_Priority of one Torrent_File, THE Storm_API SHALL preserve the File_Priority of every other Torrent_File in the Torrent.
@@ -94,7 +97,7 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 #### Acceptance Criteria
 
 1. THE File_List SHALL allow the user to select multiple Torrent_Files.
-2. WHEN at least one Torrent_File is selected, THE File_List SHALL display a bulk action control offering the File_Priority values Skip (Do Not Download), Normal, High and Highest.
+2. WHEN at least one Torrent_File is selected, THE File_List SHALL display a bulk action control offering the same Priority_Options as the individual file controls.
 3. WHEN the user chooses a File_Priority in the bulk action control, THE Storm_API SHALL set that File_Priority on every selected Torrent_File in a single request to the Deluge_Daemon.
 4. WHEN the bulk change completes, THE File_List SHALL display the new File_Priority for every selected Torrent_File and clear the selection.
 5. IF the bulk change fails, THEN THE File_List SHALL keep the previous File_Priority values, keep the selection and display the error message.
@@ -109,7 +112,7 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 2. THE Storm_API SHALL expose an authenticated endpoint that sets the File_Priority of one or more Torrent_Files of a Torrent.
 3. THE Storm_API SHALL expose an authenticated endpoint that moves the storage of a Torrent to a given path.
 4. THE Storm_API SHALL apply the same API key authentication and request logging to the new endpoints as to the existing `/api` endpoints.
-5. IF a request for a File_Priority change contains a value other than Skip, Normal, High or Highest, THEN THE Storm_API SHALL respond with HTTP status 400 and a descriptive message.
+5. IF a request for a File_Priority change contains a value that is not one of the Priority_Options, THEN THE Storm_API SHALL respond with HTTP status 400 and a descriptive message.
 6. IF a request for a File_Priority change contains a Torrent_File index that does not exist in the Torrent, THEN THE Storm_API SHALL respond with HTTP status 400 and a descriptive message.
 7. IF a request for a location change contains an empty path, THEN THE Storm_API SHALL respond with HTTP status 400 and a descriptive message.
 8. IF the requested Torrent does not exist, THEN THE Storm_API SHALL respond with HTTP status 404 and a descriptive message.
@@ -125,7 +128,7 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 1. THE Storm_UI SHALL build the Location_Dialog and the File_List from PrimeNG components and PrimeFlex utilities already used in the project.
 2. THE Storm_UI SHALL use Font Awesome icons, text-style buttons and tooltips for new icon-only controls, consistent with the existing Torrent card controls.
 3. THE Storm_UI SHALL use the same colour theme, spacing scale, typography and dialog styling as the existing torrent details dialog and label edit dialog.
-4. WHEN the active theme changes between light and dark, THE Storm_UI SHALL render the Location_Dialog and the File_List using the colours of the active theme.
+4. THE Storm_UI SHALL take colours for the Location_Dialog and the File_List from the active PrimeNG theme variables (currently `bootstrap4-dark-blue`) and the existing `styles.scss` button colours, without hard-coding a separate palette.
 5. THE Storm_UI SHALL display each File_Priority with a consistent icon and colour that is the same in the File_List rows and in the bulk action control.
 
 ### Requirement 8: Mobile usability
@@ -138,7 +141,16 @@ The existing backend already exposes `PUT /api/torrent/{id}` (torrent options). 
 2. WHILE the viewport is a Mobile_Viewport, THE File_List SHALL render each Torrent_File as a stacked row with the file name, size, progress and priority control, without horizontal scrolling.
 3. WHILE the viewport is a Mobile_Viewport, THE File_List SHALL wrap long file names onto multiple lines or truncate them with an ellipsis, with the full name available on activation of the name.
 4. THE Storm_UI SHALL render every new interactive control with a touch target of at least 44 px by 44 px.
-5. WHILE the viewport is a Mobile_Viewport, THE Storm_UI SHALL use a native-friendly selection control for File_Priority that opens a list of the four values for selection with one tap.
+5. WHILE the viewport is a Mobile_Viewport, THE Storm_UI SHALL use a selection control for File_Priority that opens the list of Priority_Options with one tap and applies a choice with one more tap.
 6. WHILE the viewport is a Mobile_Viewport and at least one Torrent_File is selected, THE File_List SHALL keep the bulk action control visible without scrolling to the top of the list.
 7. WHEN the viewport width changes between a Mobile_Viewport and a wider viewport, THE Storm_UI SHALL re-render the Location_Dialog and File_List in the matching layout without losing the current input or selection.
 8. WHILE the viewport is a Mobile_Viewport, THE Storm_UI SHALL display the new controls on the Torrent card without causing horizontal scrolling of the card.
+
+### Requirement 9: Deluge version support
+
+**User Story:** As a Storm user on Deluge 1.3, I want a clear message instead of wrong priority labels, so that I know file priorities are not available for my setup.
+
+#### Acceptance Criteria
+
+1. IF Storm_API is connected with `DELUGE_RPC_VERSION=v1` and a file list or File_Priority request is made, THEN THE Storm_API SHALL respond with HTTP status 501 and a message stating that file priorities require Deluge 2.
+2. THE Storm_API SHALL support the move storage request with both `DELUGE_RPC_VERSION=v1` and `DELUGE_RPC_VERSION=v2`.

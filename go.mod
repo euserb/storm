@@ -19,3 +19,6 @@ require (
 	golang.org/x/tools v0.0.0-20200308013534-11ec41452d41 // indirect
 	gopkg.in/yaml.v2 v2.2.8 // indirect
 )
+
+// Local copy of go-libdeluge v0.6.0 with SetTorrentFilePriorities added (see third_party/go-libdeluge/PATCHES.md).
+replace github.com/gdm85/go-libdeluge => ./third_party/go-libdeluge

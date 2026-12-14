@@ -1,7 +1,9 @@
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {ApiService, Torrent} from '../../api.service';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {switchMap, take} from 'rxjs/operators';
+import {TorrentLocationDialogService} from '../torrent-location-dialog/torrent-location-dialog.component';
+import {TorrentFilesDialogService} from '../torrent-files-dialog/torrent-files-dialog.component';
 
 @Component({
   selector: 't-torrent',
@@ -14,7 +16,9 @@ export class TorrentComponent implements OnInit {
   @Input('label') label: string;
   @Output('removed') removed = new EventEmitter<boolean>();
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService,
+              private locationDialog: TorrentLocationDialogService,
+              private filesDialog: TorrentFilesDialogService) {
   }
 
   ngOnInit(): void {
@@ -44,5 +48,20 @@ export class TorrentComponent implements OnInit {
     }
 
     this.onPause();
+  }
+
+  public onMove(): void {
+    this.locationDialog.open(this.hash, this.torrent.Name, this.torrent.DownloadLocation).subscribe(
+      newLocation => {
+        if (newLocation) {
+          // Show the Moving state straight away instead of waiting for the next view refresh
+          this.refreshAfter(of(null));
+        }
+      }
+    );
+  }
+
+  public onFiles(): void {
+    this.filesDialog.open(this.hash, this.torrent.Name);
   }
 }

@@ -1,0 +1,22 @@
+<form (ngSubmit)="onSubmit()" class="p-fluid">
+  <div class="t-torrent-name">{{name}}</div>
+
+  <div class="p-field">
+    <label for="t-location-input" class="t-label">Download location</label>
+    <span class="p-input-icon-left">
+      <i class="far fa-folder"></i>
+      <input id="t-location-input" name="location" type="text" pInputText autofocus
+             autocomplete="off" autocapitalize="off" spellcheck="false"
+             [(ngModel)]="location" [disabled]="processing" placeholder="/downloads/folder">
+    </span>
+    <small class="t-hint">Deluge moves the existing data to this folder.</small>
+  </div>
+
+  <p-messages [(value)]="errorMessages"></p-messages>
+
+  <div class="p-d-flex p-flex-row p-justify-between t-actions">
+    <button pButton type="submit" label="Move" [icon]="submitIcon" [disabled]="!canSubmit"></button>
+    <button pButton type="button" class="p-button-danger" label="Cancel" icon="fas fa-times"
+            (click)="onCancel()"></button>
+  </div>
+</form>

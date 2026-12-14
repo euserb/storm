@@ -1,0 +1,107 @@
+<ng-template #priorityOption let-option>
+  <span class="t-priority-option" *ngIf="option" [ngClass]="style(option.Value).cssClass">
+    <i [ngClass]="style(option.Value).icon"></i>
+    <span>{{option.Label}}</span>
+  </span>
+</ng-template>
+
+<div class="t-torrent-name">{{name}}</div>
+
+<!-- Initial loading -->
+<div *ngIf="loading" class="p-d-flex p-justify-center t-state">
+  <p-progressSpinner strokeWidth="4" [style]="{width: '48px', height: '48px'}"></p-progressSpinner>
+</div>
+
+<!-- Load error with retry -->
+<ng-container *ngIf="loadError.length">
+  <p-messages [(value)]="loadError" [closable]="false"></p-messages>
+  <div class="p-d-flex p-justify-center t-state">
+    <button pButton pRipple type="button" class="t-button-alt t-touch" icon="fas fa-redo" label="Retry"
+            (click)="load()"></button>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="loaded">
+  <div *ngIf="!files.length" class="t-empty">
+    The file list is not available until the torrent metadata has been downloaded.
+  </div>
+
+  <ng-container *ngIf="files.length">
+    <!-- Header: select all, or bulk actions while files are selected. Sticky inside the dialog scroll area. -->
+    <div class="t-files-bar" [class.t-files-bar-active]="selected.size > 0">
+      <div class="t-select" role="checkbox" [attr.aria-checked]="allSelected" tabindex="0"
+           (click)="toggleAll()" (keydown.space)="toggleAll(); $event.preventDefault()"
+           pTooltip="Select all" tooltipPosition="top">
+        <p-checkbox [binary]="true" [readonly]="true" [ngModel]="allSelected"></p-checkbox>
+      </div>
+
+      <ng-container *ngIf="selected.size === 0">
+        <span class="t-files-count">{{files.length}} {{files.length === 1 ? 'file' : 'files'}}</span>
+      </ng-container>
+
+      <ng-container *ngIf="selected.size > 0">
+        <span class="t-files-count">{{selected.size}} selected</span>
+        <div class="t-bulk-actions">
+          <p-dropdown class="t-priority-dropdown" [options]="priorities" optionLabel="Label" optionValue="Value"
+                      [(ngModel)]="bulkPriority" (onChange)="onSetBulkPriority($event.value)"
+                      [disabled]="bulkProcessing" placeholder="Set priority" appendTo="body">
+            <ng-template pTemplate="selectedItem" let-option>
+              <ng-container [ngTemplateOutlet]="priorityOption"
+                            [ngTemplateOutletContext]="{$implicit: option}"></ng-container>
+            </ng-template>
+            <ng-template pTemplate="item" let-option>
+              <ng-container [ngTemplateOutlet]="priorityOption"
+                            [ngTemplateOutletContext]="{$implicit: option}"></ng-container>
+            </ng-template>
+          </p-dropdown>
+          <button pButton pRipple type="button" class="p-button-text t-touch" icon="fas fa-times"
+                  pTooltip="Clear selection" (click)="clearSelection()"></button>
+        </div>
+      </ng-container>
+    </div>
+
+    <p-messages [(value)]="actionError"></p-messages>
+
+    <div class="t-files">
+      <div *ngFor="let file of files; trackBy: trackByIndex" class="t-file"
+           [class.t-file-skipped]="isSkipped(file)" [class.t-file-selected]="selected.has(file.Index)">
+
+        <div class="t-select" role="checkbox" [attr.aria-checked]="selected.has(file.Index)" tabindex="0"
+             (click)="toggle(file)" (keydown.space)="toggle(file); $event.preventDefault()">
+          <p-checkbox [binary]="true" [readonly]="true" [ngModel]="selected.has(file.Index)"></p-checkbox>
+        </div>
+
+        <div class="t-file-name" [class.t-expanded]="expanded.has(file.Index)" [title]="file.Path"
+             (click)="toggleExpanded(file)">
+          <div class="t-name">{{file.name}}</div>
+          <div class="t-folder" *ngIf="file.folder">{{file.folder}}</div>
+        </div>
+
+        <div class="t-file-size">
+          <i class="far fa-hdd"></i>
+          {{file.Size | filesize}}
+        </div>
+
+        <div class="t-file-progress">
+          <span class="t-percent">{{file.Progress * 100 | number: '1.0-1'}}%</span>
+          <p-progressBar [value]="file.Progress * 100" [showValue]="false"></p-progressBar>
+        </div>
+
+        <div class="t-file-priority">
+          <p-dropdown class="t-priority-dropdown" [options]="priorities" optionLabel="Label" optionValue="Value"
+                      [ngModel]="file.Priority" (onChange)="onSetPriority(file, $event.value)"
+                      [disabled]="pending.has(file.Index) || bulkProcessing" appendTo="body">
+            <ng-template pTemplate="selectedItem" let-option>
+              <ng-container [ngTemplateOutlet]="priorityOption"
+                            [ngTemplateOutletContext]="{$implicit: option}"></ng-container>
+            </ng-template>
+            <ng-template pTemplate="item" let-option>
+              <ng-container [ngTemplateOutlet]="priorityOption"
+                            [ngTemplateOutletContext]="{$implicit: option}"></ng-container>
+            </ng-template>
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</ng-container>

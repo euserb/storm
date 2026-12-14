@@ -151,6 +151,33 @@ export interface DiskSpace {
   FreeBytes: number;
 }
 
+export interface TorrentFile {
+  Index: number;
+  Path: string;
+  Size: number;
+  Progress: number; // between 0 and 1
+  Priority: number;
+}
+
+export interface FilePriorityOption {
+  Value: number;
+  Label: string;
+}
+
+export interface TorrentFiles {
+  Files: TorrentFile[];
+  Priorities: FilePriorityOption[];
+}
+
+export interface SetFilePrioritiesRequest {
+  Files: number[];
+  Priority: number;
+}
+
+export interface MoveStorageRequest {
+  Path: string;
+}
+
 export interface ViewUpdate {
   Torrents: ViewTorrent[];
   Session: SessionStatus;
@@ -422,5 +449,36 @@ export class ApiService {
    */
   public setTorrentLabel(id: string, req: SetTorrentLabelRequest): Observable<void> {
     return this.http.post<void>(this.url(`torrent/${id}/label`), req);
+  }
+
+  /**
+   * Gets the files of a torrent with their progress and priority
+   * @param id
+   * The torrent ID
+   */
+  public torrentFiles(id: string): Observable<TorrentFiles> {
+    return this.http.get<TorrentFiles>(this.url(`torrent/${id}/files`));
+  }
+
+  /**
+   * Sets the priority of one or more files of a torrent
+   * @param id
+   * The torrent ID
+   * @param req
+   * File indexes and the new priority
+   */
+  public setFilePriorities(id: string, req: SetFilePrioritiesRequest): Observable<void> {
+    return this.http.put<void>(this.url(`torrent/${id}/files/priority`), req);
+  }
+
+  /**
+   * Asks Deluge to move the data of a torrent to a new download location
+   * @param id
+   * The torrent ID
+   * @param req
+   * The destination path
+   */
+  public moveStorage(id: string, req: MoveStorageRequest): Observable<void> {
+    return this.http.post<void>(this.url(`torrent/${id}/move`), req);
   }
 }

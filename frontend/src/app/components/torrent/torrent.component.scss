@@ -29,6 +29,15 @@
 
 .t-controls {
   text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media only screen and (max-width: 750px) {
+  .t-controls button.p-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .t-torrent-progress {

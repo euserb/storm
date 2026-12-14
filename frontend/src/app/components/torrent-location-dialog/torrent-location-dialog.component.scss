@@ -1,0 +1,40 @@
+.t-torrent-name {
+  font-weight: 700;
+  word-break: break-word;
+  margin-bottom: 1rem;
+}
+
+.t-label {
+  display: block;
+  opacity: .6;
+  margin-bottom: .4rem;
+}
+
+.t-hint {
+  display: block;
+  opacity: .4;
+  margin-top: .4rem;
+}
+
+.t-actions button {
+  width: auto;
+}
+
+@media only screen and (max-width: 750px) {
+  .p-inputtext {
+    min-height: 44px;
+  }
+
+  .t-actions {
+    flex-direction: column-reverse !important;
+
+    button {
+      width: 100%;
+      min-height: 44px;
+
+      &:not(:first-child) {
+        margin-bottom: .6rem;
+      }
+    }
+  }
+}

@@ -4,10 +4,6 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
-	deluge "github.com/gdm85/go-libdeluge"
-	"github.com/gorilla/mux"
-	"github.com/spf13/afero"
-	"go.uber.org/zap"
 	"html/template"
 	"io"
 	"io/fs"
@@ -15,6 +11,11 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	deluge "github.com/gdm85/go-libdeluge"
+	"github.com/gorilla/mux"
+	"github.com/spf13/afero"
+	"go.uber.org/zap"
 )
 
 const (
@@ -359,6 +360,19 @@ func (api *Api) bind(development bool) {
 		Methods(http.MethodPost).
 		Path("/torrent/{id}/resume").
 		HandlerFunc(api.DelugeHandler(TorrentHandler(httpResumeTorrent)))
+
+	apiRouter.
+		Methods(http.MethodPost).
+		Path("/torrent/{id}/move").
+		HandlerFunc(api.DelugeHandler(TorrentHandler(httpMoveStorage)))
+	apiRouter.
+		Methods(http.MethodGet).
+		Path("/torrent/{id}/files").
+		HandlerFunc(api.DelugeHandler(TorrentHandler(httpTorrentFiles)))
+	apiRouter.
+		Methods(http.MethodPut).
+		Path("/torrent/{id}/files/priority").
+		HandlerFunc(api.DelugeHandler(TorrentHandler(httpSetFilePriorities)))
 
 	apiRouter.
 		Methods(http.MethodGet).

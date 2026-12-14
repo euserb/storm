@@ -1,0 +1,249 @@
+$mobile: 750px;
+$touch: 44px;
+
+.t-torrent-name {
+  font-weight: 700;
+  word-break: break-word;
+  margin-bottom: .6rem;
+}
+
+.t-state {
+  padding: 1.5rem 0;
+}
+
+.t-empty {
+  opacity: .6;
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.t-touch {
+  min-width: $touch;
+  min-height: $touch;
+}
+
+// 44px tap target that holds a read-only checkbox
+.t-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $touch;
+  min-height: $touch;
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--primary-color);
+    border-radius: 4px;
+  }
+
+  ::ng-deep .p-checkbox {
+    pointer-events: none;
+  }
+}
+
+// Header / bulk action bar
+.t-files-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: $touch;
+  padding: .2rem 0;
+  background: var(--surface-a);
+  border-bottom: 1px solid var(--surface-d);
+
+  .t-files-count {
+    opacity: .6;
+    margin-right: auto;
+    padding-right: .6rem;
+  }
+
+  &.t-files-bar-active .t-files-count {
+    opacity: 1;
+    font-weight: 700;
+  }
+}
+
+.t-bulk-actions {
+  display: flex;
+  align-items: center;
+
+  .t-priority-dropdown {
+    width: 11rem;
+  }
+}
+
+// File rows
+.t-files {
+  display: flex;
+  flex-direction: column;
+}
+
+.t-file {
+  display: grid;
+  grid-template-columns: $touch minmax(0, 1fr) 6.5rem 9rem 11rem;
+  grid-template-areas: "select name size progress priority";
+  column-gap: .8rem;
+  align-items: center;
+  padding: .3rem 0;
+  border-bottom: 1px solid var(--surface-d);
+
+  &.t-file-selected {
+    background: rgba(132, 149, 173, 0.06);
+  }
+
+  &.t-file-skipped {
+    .t-file-name, .t-file-size, .t-file-progress {
+      opacity: .45;
+    }
+
+    .t-name {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.t-select {
+  grid-area: select;
+}
+
+.t-file-name {
+  grid-area: name;
+  min-width: 0;
+  cursor: pointer;
+
+  .t-name, .t-folder {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .t-name {
+    word-break: break-word;
+  }
+
+  .t-folder {
+    opacity: .4;
+    font-size: .8rem;
+    margin-top: .1rem;
+  }
+
+  &.t-expanded {
+    .t-name, .t-folder {
+      white-space: normal;
+      overflow: visible;
+      word-break: break-all;
+    }
+  }
+}
+
+.t-file-size {
+  grid-area: size;
+  opacity: .6;
+  white-space: nowrap;
+
+  i {
+    opacity: .4;
+    margin-right: 4px;
+  }
+}
+
+.t-file-progress {
+  grid-area: progress;
+  display: flex;
+  flex-direction: column;
+
+  .t-percent {
+    opacity: .6;
+    font-size: .8rem;
+    margin-bottom: .2rem;
+  }
+
+  ::ng-deep .p-progressbar {
+    height: 4px;
+  }
+}
+
+.t-file-priority {
+  grid-area: priority;
+}
+
+// Dropdowns fill their cell
+.t-priority-dropdown ::ng-deep .p-dropdown {
+  width: 100%;
+}
+
+// Priority icon/colour, shared by rows, bulk control and the dropdown panel
+:host ::ng-deep, ::ng-deep .p-dropdown-panel {
+  .t-priority-option {
+    display: inline-flex;
+    align-items: center;
+
+    i {
+      width: 1.1rem;
+      margin-right: .5rem;
+      text-align: center;
+    }
+  }
+
+  .t-priority-skip {
+    color: var(--text-color-secondary);
+  }
+
+  .t-priority-low {
+    color: #8495ad;
+  }
+
+  .t-priority-normal {
+    color: var(--text-color);
+  }
+
+  .t-priority-high {
+    color: var(--primary-color);
+  }
+}
+
+@media only screen and (max-width: $mobile) {
+  .t-file {
+    grid-template-columns: $touch minmax(0, 1fr) 9.5rem;
+    grid-template-areas:
+      "select name name"
+      ". size priority"
+      ". progress progress";
+    row-gap: .4rem;
+    padding: .5rem 0;
+  }
+
+  .t-file-progress {
+    flex-direction: row-reverse;
+    align-items: center;
+
+    .t-percent {
+      margin: 0 0 0 .6rem;
+      min-width: 3rem;
+      text-align: right;
+    }
+
+    ::ng-deep .p-progressbar {
+      flex-grow: 1;
+    }
+  }
+
+  .t-bulk-actions {
+    width: 100%;
+    padding-left: $touch;
+
+    .t-priority-dropdown {
+      flex-grow: 1;
+      width: auto;
+    }
+  }
+
+  .t-priority-dropdown ::ng-deep .p-dropdown {
+    min-height: $touch;
+    align-items: center;
+  }
+}

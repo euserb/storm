@@ -53,6 +53,8 @@ import {MultiSelectModule} from 'primeng/multiselect';
 import { ActivityMarkerComponent } from './components/activity-marker/activity-marker.component';
 import { ApiKeyDialogComponent } from './components/api-key-dialog/api-key-dialog.component';
 import { SessionStatusComponent } from './components/session-status/session-status.component';
+import {TorrentLocationDialogComponent} from './components/torrent-location-dialog/torrent-location-dialog.component';
+import {TorrentFilesDialogComponent} from './components/torrent-files-dialog/torrent-files-dialog.component';
 
 // @ts-ignore
 @NgModule({
@@ -78,6 +80,8 @@ import { SessionStatusComponent } from './components/session-status/session-stat
     ActivityMarkerComponent,
     ApiKeyDialogComponent,
     SessionStatusComponent,
+    TorrentLocationDialogComponent,
+    TorrentFilesDialogComponent,
   ],
   imports: [
     BrowserModule,
