@@ -1,3 +1,10 @@
+FROM --platform=${BUILDPLATFORM} node:alpine as frontend-builder
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm run build
+
 FROM --platform=${BUILDPLATFORM} golang:alpine as compiler
 ARG TARGETOS
 ARG TARGETARCH
@@ -6,6 +13,7 @@ ENV CGO_ENABLED=0
 WORKDIR /go/src/storm
 
 COPY . .
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w" github.com/relvacode/storm/cmd/storm
 
