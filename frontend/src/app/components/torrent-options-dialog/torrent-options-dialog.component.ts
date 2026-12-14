@@ -1,23 +1,23 @@
-import {Component, Input, OnInit} from \x27@angular/core\x27;
-import {Observable, of} from \x27rxjs\x27;
-import {finalize, switchMap} from \x27rxjs/operators\x27;
-import {Message} from \x27primeng/api\x27;
-import {ApiException, ApiService, TorrentOptionValues} from \x27../../api.service\x27;
-import {LocationSuggestionsService, normaliseLocation} from \x27../../location-suggestions.service\x27;
+import {Component, Input, OnInit} from '@angular/core';
+import {Observable, of} from 'rxjs';
+import {finalize, switchMap} from 'rxjs/operators';
+import {Message} from 'primeng/api';
+import {ApiException, ApiService, TorrentOptionValues} from '../../api.service';
+import {LocationSuggestionsService, normaliseLocation} from '../../location-suggestions.service';
 
 type OptionKey = keyof TorrentOptionValues;
 
 const OPTION_KEYS: OptionKey[] = [
-  \x27MaxDownloadSpeed\x27,
-  \x27MaxUploadSpeed\x27,
-  \x27MaxConnections\x27,
-  \x27MaxUploadSlots\x27,
-  \x27PrioritizeFirstLastPieces\x27,
-  \x27StopAtRatio\x27,
-  \x27StopRatio\x27,
-  \x27RemoveAtRatio\x27,
-  \x27MoveCompleted\x27,
-  \x27MoveCompletedPath\x27,
+  'MaxDownloadSpeed',
+  'MaxUploadSpeed',
+  'MaxConnections',
+  'MaxUploadSlots',
+  'PrioritizeFirstLastPieces',
+  'StopAtRatio',
+  'StopRatio',
+  'RemoveAtRatio',
+  'MoveCompleted',
+  'MoveCompletedPath',
 ];
 
 /**
@@ -25,12 +25,12 @@ const OPTION_KEYS: OptionKey[] = [
  * Offers the same options as adding a torrent; changing the download location moves the data.
  */
 @Component({
-  selector: \x27t-torrent-options-dialog\x27,
-  templateUrl: \x27./torrent-options-dialog.component.html\x27,
-  styleUrls: [\x27./torrent-options-dialog.component.scss\x27]
+  selector: 't-torrent-options-dialog',
+  templateUrl: './torrent-options-dialog.component.html',
+  styleUrls: ['./torrent-options-dialog.component.scss']
 })
 export class TorrentOptionsDialogComponent implements OnInit {
-  public static DefaultIcon = \x27fas fa-check\x27;
+  public static DefaultIcon = 'fas fa-check';
 
   @Input() id: string;
   /** Where the data is stored now. Only read when the editor loads or is reset. */
@@ -41,8 +41,8 @@ export class TorrentOptionsDialogComponent implements OnInit {
   /** Values being edited */
   options: TorrentOptionValues;
 
-  initialLocation = \x27\x27;
-  location = \x27\x27;
+  initialLocation = '';
+  location = '';
 
   loading = true;
   loadError: Message[] = [];
@@ -84,8 +84,8 @@ export class TorrentOptionsDialogComponent implements OnInit {
 
     for (const key of OPTION_KEYS) {
       let value = this.options[key];
-      if (key === \x27MoveCompletedPath\x27) {
-        value = ((value as string) || \x27\x27).trim();
+      if (key === 'MoveCompletedPath') {
+        value = ((value as string) || '').trim();
         if (!value || !this.options.MoveCompleted) {
           continue;
         }
@@ -111,7 +111,7 @@ export class TorrentOptionsDialogComponent implements OnInit {
   }
 
   get pathMissing(): boolean {
-    return !!this.options?.MoveCompleted && !(this.options.MoveCompletedPath || \x27\x27).trim();
+    return !!this.options?.MoveCompleted && !(this.options.MoveCompletedPath || '').trim();
   }
 
   get canSave(): boolean {
@@ -139,7 +139,7 @@ export class TorrentOptionsDialogComponent implements OnInit {
       : of(null);
 
     this.saving = true;
-    this.submitIcon = \x27fa-spin fas fa-spinner\x27;
+    this.submitIcon = 'fa-spin fas fa-spinner';
     this.messages = [];
 
     saveOptions$.pipe(
@@ -158,9 +158,9 @@ export class TorrentOptionsDialogComponent implements OnInit {
         }
         this.reset({...this.initial, ...changes}, newLocation || this.initialLocation);
         this.messages = [{
-          severity: \x27success\x27,
-          summary: \x27Saved\x27,
-          detail: newLocation ? \x27Options saved. Deluge is moving the data.\x27 : \x27Options saved.\x27,
+          severity: 'success',
+          summary: 'Saved',
+          detail: newLocation ? 'Options saved. Deluge is moving the data.' : 'Options saved.',
         }];
       },
       (err: ApiException) => this.messages = [err.message],
