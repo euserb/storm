@@ -4,8 +4,6 @@ import {Observable, of, Subscription, timer} from 'rxjs';
 import {catchError, exhaustMap, finalize} from 'rxjs/operators';
 import {Message} from 'primeng/api';
 import {ApiException, ApiService, Peer, Torrent} from '../../api.service';
-import {TorrentLocationDialogService} from '../torrent-location-dialog/torrent-location-dialog.component';
-import {TorrentOptionsDialogService} from '../torrent-options-dialog/torrent-options-dialog.component';
 
 /** Same interval as the main torrent view refresh in AppComponent */
 const REFRESH_INTERVAL_MS = 2000;
@@ -21,14 +19,14 @@ export class TorrentDetailsDialogComponent implements OnInit, OnDestroy {
   torrent: Torrent;
 
   messages: Message[] = [];
+  /** Result of Reannounce, shown in the Tracker tab */
+  trackerMessages: Message[] = [];
   connectionLost = false;
   reannouncing = false;
 
   private subscription: Subscription;
 
-  constructor(private ref: DynamicDialogRef, config: DynamicDialogConfig, private api: ApiService,
-              private locationDialog: TorrentLocationDialogService,
-              private optionsDialog: TorrentOptionsDialogService) {
+  constructor(private ref: DynamicDialogRef, config: DynamicDialogConfig, private api: ApiService) {
     this.id = config.data.id;
     this.label = config.data.label;
     this.torrent = config.data.torrent;
@@ -86,26 +84,12 @@ export class TorrentDetailsDialogComponent implements OnInit, OnDestroy {
 
   onReannounce(): void {
     this.reannouncing = true;
-    this.messages = [];
+    this.trackerMessages = [];
     this.api.reannounce(this.id).pipe(
       finalize(() => this.reannouncing = false),
     ).subscribe(
-      _ => this.messages = [{severity: 'success', summary: 'Reannounced', detail: 'Asked the trackers for new peers.'}],
-      (err: ApiException) => this.messages = [err.message],
-    );
-  }
-
-  onMove(): void {
-    this.locationDialog.open(this.id, this.torrent.Name, this.torrent.DownloadLocation).subscribe();
-  }
-
-  onEditOptions(): void {
-    this.optionsDialog.open(this.id, this.torrent.Name).subscribe(
-      saved => {
-        if (saved) {
-          this.messages = [{severity: 'success', summary: 'Saved', detail: 'Torrent options updated.'}];
-        }
-      }
+      _ => this.trackerMessages = [{severity: 'success', summary: 'Reannounced', detail: 'Asked the trackers for new peers.'}],
+      (err: ApiException) => this.trackerMessages = [err.message],
     );
   }
 

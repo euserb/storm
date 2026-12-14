@@ -1,5 +1,3 @@
-<div class="t-torrent-name">{{name}}</div>
-
 <div *ngIf="loading" class="p-d-flex p-justify-center t-state">
   <p-progressSpinner strokeWidth="4" [style]="{width: '48px', height: '48px'}"></p-progressSpinner>
 </div>
@@ -13,6 +11,14 @@
 </ng-container>
 
 <form *ngIf="options && !loading" (ngSubmit)="onSave()">
+  <div class="t-section t-first">Location</div>
+  <div class="p-field">
+    <label for="e-location">Download Location</label>
+    <t-location-input inputId="e-location" [(value)]="location" [exclude]="initialLocation"
+                      [disabled]="saving"></t-location-input>
+    <small class="t-hint t-hint-below" *ngIf="newLocation">Deluge will move the existing data to this folder.</small>
+  </div>
+
   <div class="t-section">Speed</div>
   <div class="p-grid p-fluid">
     <div class="p-field p-col-12 p-md-6">
@@ -77,13 +83,11 @@
     <small class="t-error" *ngIf="pathMissing">Choose a folder to move the data to.</small>
   </div>
 
-  <small class="t-hint">To change where the data is now, use Move.</small>
-
   <p-messages [(value)]="errorMessages"></p-messages>
 
   <div class="p-d-flex p-flex-row p-justify-between t-actions">
     <button pButton type="submit" label="Save" [icon]="submitIcon" [disabled]="!canSave"></button>
-    <button pButton type="button" class="p-button-danger" label="Cancel" icon="fas fa-times"
-            (click)="onCancel()"></button>
+    <button pButton type="button" class="t-button-alt" label="Undo changes" icon="fas fa-undo"
+            [disabled]="saving || !hasChanges" (click)="onUndo()"></button>
   </div>
 </form>

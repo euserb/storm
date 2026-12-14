@@ -21,13 +21,6 @@
     <button pButton pRipple type="button" class="p-button-text" iconPos="top"
             [icon]="paused ? 'fas fa-play' : 'fas fa-pause'" [label]="paused ? 'Resume' : 'Pause'"
             (click)="onChangeState()"></button>
-    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
-            [icon]="reannouncing ? 'fa-spin fas fa-spinner' : 'fas fa-bullhorn'" label="Reannounce"
-            [disabled]="reannouncing" (click)="onReannounce()"></button>
-    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
-            icon="far fa-folder-open" label="Move" (click)="onMove()"></button>
-    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
-            icon="fas fa-sliders-h" label="Options" (click)="onEditOptions()"></button>
     <button pButton pRipple type="button" class="p-button-text p-button-danger" iconPos="top"
             icon="far fa-trash-alt" label="Remove" (click)="remove.toggle($event)"></button>
   </div>
@@ -35,7 +28,7 @@
 
   <p-messages [(value)]="messages"></p-messages>
 
-  <p-tabView styleClass="t-tabs">
+  <p-tabView styleClass="t-tabs" [scrollable]="true">
     <p-tabPanel header="Overview">
       <div class="t-facts">
         <div class="t-fact">
@@ -101,6 +94,18 @@
       </div>
     </p-tabPanel>
 
+    <p-tabPanel header="Options">
+      <ng-template pTemplate="content">
+        <t-torrent-options-dialog [id]="id" [currentLocation]="torrent.DownloadLocation"></t-torrent-options-dialog>
+      </ng-template>
+    </p-tabPanel>
+
+    <p-tabPanel header="Files">
+      <ng-template pTemplate="content">
+        <t-torrent-files-dialog [id]="id" [name]="torrent.Name" [showName]="false"></t-torrent-files-dialog>
+      </ng-template>
+    </p-tabPanel>
+
     <p-tabPanel header="Tracker">
       <div class="t-facts">
         <div class="t-fact t-fact-wide">
@@ -126,6 +131,11 @@
           <span class="t-value">{{torrent.Private ? 'Yes' : 'No'}}</span>
         </div>
       </div>
+      <button pButton pRipple type="button" class="t-button-alt t-reannounce"
+              [icon]="reannouncing ? 'fa-spin fas fa-spinner' : 'fas fa-bullhorn'" label="Reannounce now"
+              [disabled]="reannouncing" (click)="onReannounce()"></button>
+      <small class="t-hint">Asks the trackers for new peers now instead of waiting for the next announce.</small>
+      <p-messages [(value)]="trackerMessages"></p-messages>
     </p-tabPanel>
 
     <p-tabPanel [header]="'Peers (' + (torrent.Peers?.length || 0) + ')'">
@@ -147,12 +157,6 @@
           </div>
         </div>
       </div>
-    </p-tabPanel>
-
-    <p-tabPanel header="Files">
-      <ng-template pTemplate="content">
-        <t-torrent-files-dialog [id]="id" [name]="torrent.Name" [showName]="false"></t-torrent-files-dialog>
-      </ng-template>
     </p-tabPanel>
   </p-tabView>
 </div>

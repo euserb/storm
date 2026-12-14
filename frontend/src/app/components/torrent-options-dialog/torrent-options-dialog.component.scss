@@ -1,9 +1,3 @@
-.t-torrent-name {
-  font-weight: 700;
-  word-break: break-word;
-  margin-bottom: .6rem;
-}
-
 .t-state {
   padding: 1.5rem 0;
 }
@@ -17,12 +11,20 @@
   margin: 1.2rem 0 .6rem;
   padding-bottom: .3rem;
   border-bottom: 1px solid var(--surface-d);
+
+  &.t-first {
+    margin-top: .2rem;
+  }
 }
 
 .t-hint {
   display: block;
   opacity: .4;
   margin: -.4rem 0 .6rem;
+}
+
+.t-hint-below {
+  margin: .3rem 0 0;
 }
 
 .t-error {

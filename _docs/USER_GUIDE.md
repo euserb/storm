@@ -357,33 +357,27 @@ The pause and bin buttons in the toolbar act on **every torrent currently shown*
 
 Tap a torrent card (anywhere except its buttons and label) to open its details. On a phone the details fill the screen; close them with **×** at the top. They refresh every 2 seconds.
 
-At the top are the name, state, label (tap it to change it) and progress, followed by a row of actions:
+At the top are the name, state, label (tap it to change it) and progress, then two actions: **Pause / Resume** and **Remove** (with or without data, as in [section 9](#9-pausing-resuming-and-removing)).
 
-| Action | What it does |
-|---|---|
-| **Pause / Resume** | Pause or resume the torrent |
-| **Reannounce** | Ask the trackers for new peers now instead of waiting for the next announce. Useful when a torrent is stuck with no peers |
-| **Move** | Move the data to another folder, as in [section 8](#8-moving-a-torrents-data) |
-| **Options** | Change the torrent's options (see below) |
-| **Remove** | Remove the torrent, with or without its data, as in [section 9](#9-pausing-resuming-and-removing) |
-
-Below the actions are four tabs:
+Below them are tabs. On a phone, swipe the tab names sideways to see them all:
 
 - **Overview**: speeds, time left, ratio, seeds and peers (connected and total), availability, pieces, active and seeding time, when it was added and completed, location and hash.
-- **Tracker**: tracker host, its last status message, time to the next announce, and whether the torrent is private.
-- **Peers**: every connected peer with its country flag, client, address, speeds and how much of the torrent it has. Seeds are marked *seed*. Fastest peers are listed first.
+- **Options**: change the torrent's settings (see below).
 - **Files**: the same file list and priorities as the **Files** button ([section 7](#7-choosing-which-files-to-download)).
+- **Tracker**: tracker host, its last status message, time to the next announce, and whether the torrent is private. **Reannounce now** asks the trackers for new peers straight away, which helps when a torrent is stuck with no peers.
+- **Peers**: every connected peer with its country flag, client, address, speeds and how much of the torrent it has. Seeds are marked *seed*. Fastest peers are listed first.
 
 ### Changing options after adding
 
-**Options** opens the options you can choose when adding a torrent, with the torrent's current values:
+The **Options** tab shows the options you can choose when adding a torrent, with the torrent's current values:
 
+- **Download Location**, with [folder suggestions](#folder-suggestions). Changing it moves the existing data, the same as **Move** ([section 8](#8-moving-a-torrents-data)).
 - Max Download Speed and Max Upload Speed (KB/s), Max Connections and Max Upload Slots. `-1` means unlimited.
 - Prioritise First and Last Pieces.
 - Stop At Ratio and Stop Ratio, and Remove At Ratio to remove the torrent instead of stopping it.
-- Move Completed and Moved Completed Path, with [folder suggestions](#folder-suggestions).
+- Move Completed and Moved Completed Path.
 
-Only the values you change are sent to Deluge. **Save** stays disabled until something changes. *Add Paused* and *Pre-Allocate Storage* only apply when adding, and the download location is changed with **Move**. Editing options requires Deluge 2.
+Tap **Save** to apply. Only the values you changed are sent to Deluge, and Save stays disabled until something changes. **Undo changes** puts back the saved values. *Add Paused* and *Pre-Allocate Storage* only apply when adding. Editing options requires Deluge 2.
 
 ---
 

@@ -69,6 +69,17 @@ t-delete-torrent-overlay {
 :host ::ng-deep .t-tabs {
   .p-tabview-nav li .p-tabview-nav-link {
     padding: .7rem .9rem;
+    white-space: nowrap;
+  }
+
+  // Swipe the tab headers sideways on phones
+  .p-tabview-nav-content {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .p-tabview-panels {
@@ -122,6 +133,18 @@ t-delete-torrent-overlay {
     font-family: monospace;
     font-size: .8rem;
   }
+}
+
+.t-reannounce {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 1rem;
+}
+
+.t-hint {
+  display: block;
+  opacity: .4;
+  margin: .4rem 0 .6rem;
 }
 
 .t-empty {
@@ -193,10 +216,6 @@ t-delete-torrent-overlay {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .t-actions button.p-button {
-    min-width: 56px;
-    flex: 1 1 0;
-  }
 
   .t-peer {
     flex-direction: column;
