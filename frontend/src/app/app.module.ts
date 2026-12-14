@@ -57,6 +57,8 @@ import {TorrentLocationDialogComponent} from './components/torrent-location-dial
 import {TorrentFilesDialogComponent} from './components/torrent-files-dialog/torrent-files-dialog.component';
 import {LocationInputComponent} from './components/location-input/location-input.component';
 import {AutoCompleteModule} from 'primeng/autocomplete';
+import {TabViewModule} from 'primeng/tabview';
+import {TorrentOptionsDialogComponent} from './components/torrent-options-dialog/torrent-options-dialog.component';
 
 // @ts-ignore
 @NgModule({
@@ -85,6 +87,7 @@ import {AutoCompleteModule} from 'primeng/autocomplete';
     TorrentLocationDialogComponent,
     TorrentFilesDialogComponent,
     LocationInputComponent,
+    TorrentOptionsDialogComponent,
   ],
   imports: [
     BrowserModule,
@@ -111,6 +114,7 @@ import {AutoCompleteModule} from 'primeng/autocomplete';
     FileUploadModule,
     MultiSelectModule,
     AutoCompleteModule,
+    TabViewModule,
   ],
   entryComponents: [],
   providers: [

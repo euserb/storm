@@ -1,4 +1,4 @@
-import {Component, Injectable, OnDestroy, OnInit} from '@angular/core';
+import {Component, Injectable, Input, OnDestroy, OnInit, Optional} from '@angular/core';
 import {DialogService, DynamicDialogConfig} from 'primeng/dynamicdialog';
 import {EMPTY, Observable, Subscription, timer} from 'rxjs';
 import {catchError, exhaustMap, filter, finalize} from 'rxjs/operators';
@@ -20,8 +20,10 @@ interface FileRow extends TorrentFile {
   styleUrls: ['./torrent-files-dialog.component.scss']
 })
 export class TorrentFilesDialogComponent implements OnInit, OnDestroy {
-  id: string;
-  name: string;
+  /** Set when embedded, for example in the torrent details view. In a dialog these come from the dialog data. */
+  @Input() id: string;
+  @Input() name: string;
+  @Input() showName = true;
 
   files: FileRow[] = [];
   priorities: FilePriorityOption[] = [];
@@ -45,9 +47,11 @@ export class TorrentFilesDialogComponent implements OnInit, OnDestroy {
   /** Incremented whenever a priority change finishes */
   private changeGeneration = 0;
 
-  constructor(config: DynamicDialogConfig, private api: ApiService) {
-    this.id = config.data.id;
-    this.name = config.data.name || '';
+  constructor(@Optional() config: DynamicDialogConfig, private api: ApiService) {
+    if (config && config.data) {
+      this.id = config.data.id;
+      this.name = config.data.name || '';
+    }
   }
 
   ngOnInit(): void {

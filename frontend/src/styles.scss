@@ -69,6 +69,31 @@ button.p-button {
   .t-dialog-responsive {
     width: 100%
   }
+
+  // Dialogs that take the whole screen on phones, such as torrent details
+  .p-dialog.t-dialog-fullscreen-mobile {
+    width: 100% !important;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    border-radius: 0;
+
+    .p-dialog-header {
+      border-radius: 0;
+      padding-top: calc(.75rem + env(safe-area-inset-top));
+    }
+
+    .p-dialog-header-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    .p-dialog-content {
+      flex-grow: 1;
+      border-radius: 0;
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+  }
 }
 
 .fas, .far {

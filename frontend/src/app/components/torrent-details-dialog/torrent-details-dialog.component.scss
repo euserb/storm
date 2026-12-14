@@ -1,0 +1,213 @@
+$mobile: 750px;
+$touch: 44px;
+
+.t-head {
+  margin-bottom: .6rem;
+
+  .t-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    word-break: break-word;
+    margin-bottom: .3rem;
+  }
+
+  .t-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: .6rem;
+
+    & > *:not(:last-child) {
+      margin-right: 18px;
+    }
+  }
+
+  .t-stale {
+    color: #d45e6a;
+    font-size: .8rem;
+
+    i {
+      margin-right: 4px;
+    }
+  }
+
+  .t-progress-line {
+    display: flex;
+    justify-content: space-between;
+    opacity: .6;
+    font-size: .85rem;
+    margin-bottom: .3rem;
+  }
+
+  ::ng-deep .p-progressbar {
+    height: 6px;
+  }
+}
+
+// Action row: icon above a short label
+.t-actions {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--surface-d);
+  border-bottom: 1px solid var(--surface-d);
+  padding: .2rem 0;
+  margin-bottom: .6rem;
+
+  button.p-button {
+    min-width: 64px;
+    min-height: $touch;
+    padding: .3rem .4rem;
+    font-size: .8rem;
+  }
+}
+
+t-delete-torrent-overlay {
+  position: absolute;
+}
+
+:host ::ng-deep .t-tabs {
+  .p-tabview-nav li .p-tabview-nav-link {
+    padding: .7rem .9rem;
+  }
+
+  .p-tabview-panels {
+    padding: .8rem 0 0;
+    background: transparent;
+  }
+}
+
+// Label/value pairs, two per row on wide screens
+.t-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+
+.t-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--surface-d);
+  min-width: 0;
+
+  &.t-fact-wide {
+    grid-column: 1 / -1;
+  }
+
+  .t-key {
+    opacity: .5;
+    white-space: nowrap;
+    margin-right: 1rem;
+
+    i {
+      width: 1.2rem;
+      margin-right: .4rem;
+      text-align: center;
+      opacity: .7;
+    }
+  }
+
+  .t-value {
+    text-align: right;
+    min-width: 0;
+  }
+
+  .t-break {
+    word-break: break-all;
+  }
+
+  .t-mono {
+    font-family: monospace;
+    font-size: .8rem;
+  }
+}
+
+.t-empty {
+  opacity: .6;
+  padding: 1.5rem 0;
+  text-align: center;
+}
+
+.t-peer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--surface-d);
+
+  .t-peer-who {
+    min-width: 0;
+    margin-right: 1rem;
+  }
+
+  .t-peer-client {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .t-flag {
+    margin-right: .3rem;
+  }
+
+  .t-seed {
+    font-size: .7rem;
+    opacity: .6;
+    border: 1px solid var(--surface-d);
+    border-radius: 3px;
+    padding: 0 .3rem;
+    margin-left: .3rem;
+  }
+
+  .t-peer-ip {
+    opacity: .4;
+    font-size: .8rem;
+  }
+
+  .t-peer-stats {
+    display: flex;
+    flex-shrink: 0;
+    opacity: .6;
+    font-size: .85rem;
+
+    span:not(:last-child) {
+      margin-right: .8rem;
+    }
+
+    i {
+      opacity: .6;
+      margin-right: 3px;
+    }
+
+    .t-peer-progress {
+      min-width: 2.6rem;
+      text-align: right;
+    }
+  }
+}
+
+@media only screen and (max-width: $mobile) {
+  .t-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .t-actions button.p-button {
+    min-width: 56px;
+    flex: 1 1 0;
+  }
+
+  .t-peer {
+    flex-direction: column;
+    align-items: stretch;
+
+    .t-peer-who {
+      margin: 0 0 .2rem;
+    }
+
+    .t-peer-stats {
+      justify-content: space-between;
+    }
+  }
+}

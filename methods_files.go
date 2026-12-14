@@ -85,13 +85,7 @@ type filePrioritySetter interface {
 
 // requireV2 rejects file priority requests unless connected to a Deluge 2 daemon.
 func requireV2(conn deluge.DelugeClient) error {
-	if _, ok := conn.(*deluge.ClientV2); !ok {
-		return &Error{
-			Code:    http.StatusNotImplemented,
-			Message: "File priorities require Deluge 2 (DELUGE_RPC_VERSION=v2)",
-		}
-	}
-	return nil
+	return requireV2Feature(conn, "File priorities")
 }
 
 // lookupTorrent returns the status of a torrent, or a not found error if the torrent does not exist.

@@ -74,10 +74,19 @@ export interface Torrent {
   TrackerStatus: string;
   UploadPayloadRate: number;
 
-// Files:         []File
-// Peers:         []Peer
+  Peers: Peer[];
   FilePriorities: number[];
   FileProgress: number[];
+}
+
+export interface Peer {
+  Client: string;
+  IP: string;
+  Progress: number; // between 0 and 1
+  Seed: number; // non-zero when the peer is a seed
+  DownSpeed: number;
+  UpSpeed: number;
+  Country: string; // two letter country code, may be empty
 }
 
 export interface Label {
@@ -176,6 +185,22 @@ export interface SetFilePrioritiesRequest {
 
 export interface MoveStorageRequest {
   Path: string;
+}
+
+/**
+ * Editable options of an existing torrent. In an update, a missing field leaves that option unchanged.
+ */
+export interface TorrentOptionValues {
+  MaxDownloadSpeed?: number; // KiB/s, -1 is unlimited
+  MaxUploadSpeed?: number; // KiB/s, -1 is unlimited
+  MaxConnections?: number; // -1 is unlimited
+  MaxUploadSlots?: number; // -1 is unlimited
+  PrioritizeFirstLastPieces?: boolean;
+  StopAtRatio?: boolean;
+  StopRatio?: number;
+  RemoveAtRatio?: boolean;
+  MoveCompleted?: boolean;
+  MoveCompletedPath?: string;
 }
 
 export interface ViewUpdate {
@@ -480,5 +505,34 @@ export class ApiService {
    */
   public moveStorage(id: string, req: MoveStorageRequest): Observable<void> {
     return this.http.post<void>(this.url(`torrent/${id}/move`), req);
+  }
+
+  /**
+   * Gets the editable options of a torrent
+   * @param id
+   * The torrent ID
+   */
+  public torrentOptions(id: string): Observable<TorrentOptionValues> {
+    return this.http.get<TorrentOptionValues>(this.url(`torrent/${id}/options`));
+  }
+
+  /**
+   * Changes options of a torrent. Options left out are unchanged.
+   * @param id
+   * The torrent ID
+   * @param changes
+   * The options to change
+   */
+  public updateTorrentOptions(id: string, changes: TorrentOptionValues): Observable<void> {
+    return this.http.patch<void>(this.url(`torrent/${id}/options`), changes);
+  }
+
+  /**
+   * Asks the trackers of a torrent for new peers straight away
+   * @param id
+   * The torrent ID
+   */
+  public reannounce(id: string): Observable<void> {
+    return this.http.post<void>(this.url(`torrent/${id}/reannounce`), null);
   }
 }

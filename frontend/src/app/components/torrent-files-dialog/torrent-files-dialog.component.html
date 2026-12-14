@@ -5,7 +5,7 @@
   </span>
 </ng-template>
 
-<div class="t-torrent-name">{{name}}</div>
+<div class="t-torrent-name" *ngIf="showName && name">{{name}}</div>
 
 <!-- Initial loading -->
 <div *ngIf="loading" class="p-d-flex p-justify-center t-state">

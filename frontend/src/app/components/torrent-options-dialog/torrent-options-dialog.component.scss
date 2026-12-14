@@ -1,0 +1,60 @@
+.t-torrent-name {
+  font-weight: 700;
+  word-break: break-word;
+  margin-bottom: .6rem;
+}
+
+.t-state {
+  padding: 1.5rem 0;
+}
+
+.t-section {
+  font-weight: 700;
+  opacity: .6;
+  text-transform: uppercase;
+  font-size: .75rem;
+  letter-spacing: .05em;
+  margin: 1.2rem 0 .6rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--surface-d);
+}
+
+.t-hint {
+  display: block;
+  opacity: .4;
+  margin: -.4rem 0 .6rem;
+}
+
+.t-error {
+  display: block;
+  color: #d45e6a;
+  margin-top: .3rem;
+}
+
+.p-field-checkbox {
+  min-height: 44px;
+  margin-bottom: .2rem;
+}
+
+.t-actions {
+  margin-top: 1rem;
+}
+
+@media only screen and (max-width: 750px) {
+  :host ::ng-deep .p-inputnumber-input {
+    min-height: 44px;
+  }
+
+  .t-actions {
+    flex-direction: column-reverse !important;
+
+    button {
+      width: 100%;
+      min-height: 44px;
+
+      &:not(:first-child) {
+        margin-bottom: .6rem;
+      }
+    }
+  }
+}

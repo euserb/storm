@@ -1,1 +1,158 @@
-<t-torrent [hash]="id" [torrent]="torrent | async" (removed)="onRemoved()"></t-torrent>
+<ng-template #infinite>∞</ng-template>
+<ng-template #none>—</ng-template>
+
+<div class="t-details" *ngIf="torrent">
+  <div class="t-head">
+    <div class="t-name">{{torrent.Name}}</div>
+    <div class="t-sub">
+      <t-torrent-state [state]="torrent.State"></t-torrent-state>
+      <t-torrent-label [hash]="id" [label]="label"></t-torrent-label>
+      <span class="t-stale" *ngIf="connectionLost"><i class="fas fa-exclamation-triangle"></i> not updating</span>
+    </div>
+
+    <div class="t-progress-line">
+      <span>{{torrent.Progress | number: '1.0-1'}}%</span>
+      <span>{{torrent.TotalDone | filesize}} of {{torrent.TotalSize | filesize}}</span>
+    </div>
+    <p-progressBar [value]="torrent.Progress | number: '1.0-2'" [showValue]="false"></p-progressBar>
+  </div>
+
+  <div class="t-actions">
+    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
+            [icon]="paused ? 'fas fa-play' : 'fas fa-pause'" [label]="paused ? 'Resume' : 'Pause'"
+            (click)="onChangeState()"></button>
+    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
+            [icon]="reannouncing ? 'fa-spin fas fa-spinner' : 'fas fa-bullhorn'" label="Reannounce"
+            [disabled]="reannouncing" (click)="onReannounce()"></button>
+    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
+            icon="far fa-folder-open" label="Move" (click)="onMove()"></button>
+    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
+            icon="fas fa-sliders-h" label="Options" (click)="onEditOptions()"></button>
+    <button pButton pRipple type="button" class="p-button-text p-button-danger" iconPos="top"
+            icon="far fa-trash-alt" label="Remove" (click)="remove.toggle($event)"></button>
+  </div>
+  <t-delete-torrent-overlay #remove [torrents]="[id]" (removed)="onRemoved()"></t-delete-torrent-overlay>
+
+  <p-messages [(value)]="messages"></p-messages>
+
+  <p-tabView styleClass="t-tabs">
+    <p-tabPanel header="Overview">
+      <div class="t-facts">
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-download"></i>Download speed</span>
+          <span class="t-value">{{torrent.DownloadPayloadRate | filesize}}/s</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-upload"></i>Upload speed</span>
+          <span class="t-value">{{torrent.UploadPayloadRate | filesize}}/s</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="far fa-clock"></i>Time left</span>
+          <span class="t-value">
+            <ng-container *ngIf="torrent.ETA; else infinite">{{torrent.ETA | amDuration: 'seconds'}}</ng-container>
+          </span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-percentage"></i>Ratio</span>
+          <span class="t-value">{{torrent.Ratio < 0 ? 0 : torrent.Ratio | number: '1.0-2'}}</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-seedling"></i>Seeds</span>
+          <span class="t-value">{{torrent.NumSeeds}} connected ({{torrent.TotalSeeds}} total)</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-users"></i>Peers</span>
+          <span class="t-value">{{torrent.NumPeers}} connected ({{torrent.TotalPeers}} total)</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-copy"></i>Availability</span>
+          <span class="t-value">{{torrent.DistributedCopies | number: '1.0-2'}}</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-th"></i>Pieces</span>
+          <span class="t-value">{{torrent.NumPieces}} × {{torrent.PieceLength | filesize}}</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-stopwatch"></i>Active time</span>
+          <span class="t-value">{{torrent.ActiveTime === 0 ? '0s' : (torrent.ActiveTime | amDuration: 'seconds')}}</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-leaf"></i>Seeding time</span>
+          <span class="t-value">{{torrent.SeedingTime === 0 ? '0s' : (torrent.SeedingTime | amDuration: 'seconds')}}</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="far fa-calendar-plus"></i>Added</span>
+          <span class="t-value">{{torrent.TimeAdded * 1000 | date: 'medium'}}</span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="far fa-calendar-check"></i>Completed</span>
+          <span class="t-value">
+            <ng-container *ngIf="torrent.CompletedTime > 0; else none">{{torrent.CompletedTime * 1000 | date: 'medium'}}</ng-container>
+          </span>
+        </div>
+        <div class="t-fact t-fact-wide">
+          <span class="t-key"><i class="far fa-folder"></i>Location</span>
+          <span class="t-value t-break">{{torrent.DownloadLocation}}</span>
+        </div>
+        <div class="t-fact t-fact-wide">
+          <span class="t-key"><i class="fas fa-hashtag"></i>Hash</span>
+          <span class="t-value t-break t-mono">{{id}}</span>
+        </div>
+      </div>
+    </p-tabPanel>
+
+    <p-tabPanel header="Tracker">
+      <div class="t-facts">
+        <div class="t-fact t-fact-wide">
+          <span class="t-key"><i class="fas fa-server"></i>Tracker</span>
+          <span class="t-value t-break">
+            <ng-container *ngIf="torrent.TrackerHost; else none">{{torrent.TrackerHost}}</ng-container>
+          </span>
+        </div>
+        <div class="t-fact t-fact-wide">
+          <span class="t-key"><i class="fas fa-info-circle"></i>Status</span>
+          <span class="t-value t-break">
+            <ng-container *ngIf="torrent.TrackerStatus; else none">{{torrent.TrackerStatus}}</ng-container>
+          </span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-history"></i>Next announce</span>
+          <span class="t-value">
+            <ng-container *ngIf="torrent.NextAnnounce > 0; else none">{{torrent.NextAnnounce | amDuration: 'seconds'}}</ng-container>
+          </span>
+        </div>
+        <div class="t-fact">
+          <span class="t-key"><i class="fas fa-lock"></i>Private</span>
+          <span class="t-value">{{torrent.Private ? 'Yes' : 'No'}}</span>
+        </div>
+      </div>
+    </p-tabPanel>
+
+    <p-tabPanel [header]="'Peers (' + (torrent.Peers?.length || 0) + ')'">
+      <div *ngIf="!peers.length" class="t-empty">No connected peers.</div>
+      <div class="t-peers">
+        <div class="t-peer" *ngFor="let peer of peers; trackBy: trackByIp">
+          <div class="t-peer-who">
+            <div class="t-peer-client">
+              <span class="t-flag" *ngIf="flag(peer.Country)" [title]="peer.Country">{{flag(peer.Country)}}</span>
+              {{peer.Client || 'Unknown client'}}
+              <span class="t-seed" *ngIf="peer.Seed">seed</span>
+            </div>
+            <div class="t-peer-ip">{{peer.IP}}</div>
+          </div>
+          <div class="t-peer-stats">
+            <span><i class="fas fa-download"></i>{{peer.DownSpeed | filesize}}/s</span>
+            <span><i class="fas fa-upload"></i>{{peer.UpSpeed | filesize}}/s</span>
+            <span class="t-peer-progress">{{peer.Progress * 100 | number: '1.0-0'}}%</span>
+          </div>
+        </div>
+      </div>
+    </p-tabPanel>
+
+    <p-tabPanel header="Files">
+      <ng-template pTemplate="content">
+        <t-torrent-files-dialog [id]="id" [name]="torrent.Name" [showName]="false"></t-torrent-files-dialog>
+      </ng-template>
+    </p-tabPanel>
+  </p-tabView>
+</div>

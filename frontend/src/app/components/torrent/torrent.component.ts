@@ -4,6 +4,7 @@ import {Observable, of} from 'rxjs';
 import {switchMap, take} from 'rxjs/operators';
 import {TorrentLocationDialogService} from '../torrent-location-dialog/torrent-location-dialog.component';
 import {TorrentFilesDialogService} from '../torrent-files-dialog/torrent-files-dialog.component';
+import {TorrentDetailsDialogService} from '../torrent-details-dialog/torrent-details-dialog.component';
 
 @Component({
   selector: 't-torrent',
@@ -18,7 +19,8 @@ export class TorrentComponent implements OnInit {
 
   constructor(private api: ApiService,
               private locationDialog: TorrentLocationDialogService,
-              private filesDialog: TorrentFilesDialogService) {
+              private filesDialog: TorrentFilesDialogService,
+              private detailsDialog: TorrentDetailsDialogService) {
   }
 
   ngOnInit(): void {
@@ -59,6 +61,23 @@ export class TorrentComponent implements OnInit {
         }
       }
     );
+  }
+
+  /**
+   * Opens the details view when the card itself is tapped, not one of its buttons or the label.
+   */
+  public onCardClick($event: MouseEvent): void {
+    const target = $event.target as HTMLElement;
+    if (target.closest('button, a, input, t-torrent-label, .p-overlaypanel')) {
+      return;
+    }
+    // Ignore the click that ends a text selection
+    const selection = window.getSelection();
+    if (selection && selection.toString().length > 0) {
+      return;
+    }
+
+    this.detailsDialog.open(this.hash, this.torrent, this.label);
   }
 
   public onFiles(): void {

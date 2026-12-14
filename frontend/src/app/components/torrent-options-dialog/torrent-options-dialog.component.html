@@ -1,0 +1,89 @@
+<div class="t-torrent-name">{{name}}</div>
+
+<div *ngIf="loading" class="p-d-flex p-justify-center t-state">
+  <p-progressSpinner strokeWidth="4" [style]="{width: '48px', height: '48px'}"></p-progressSpinner>
+</div>
+
+<ng-container *ngIf="loadError.length">
+  <p-messages [(value)]="loadError" [closable]="false"></p-messages>
+  <div class="p-d-flex p-justify-center t-state">
+    <button pButton pRipple type="button" class="t-button-alt" icon="fas fa-redo" label="Retry"
+            (click)="load()"></button>
+  </div>
+</ng-container>
+
+<form *ngIf="options && !loading" (ngSubmit)="onSave()">
+  <div class="t-section">Speed</div>
+  <div class="p-grid p-fluid">
+    <div class="p-field p-col-12 p-md-6">
+      <label for="e-maxDownloadSpeed">Max Download Speed (KB/s)</label>
+      <p-inputNumber inputId="e-maxDownloadSpeed" name="maxDownloadSpeed" [(ngModel)]="options.MaxDownloadSpeed"
+                     [min]="-1" [maxFractionDigits]="1"></p-inputNumber>
+    </div>
+    <div class="p-field p-col-12 p-md-6">
+      <label for="e-maxUploadSpeed">Max Upload Speed (KB/s)</label>
+      <p-inputNumber inputId="e-maxUploadSpeed" name="maxUploadSpeed" [(ngModel)]="options.MaxUploadSpeed"
+                     [min]="-1" [maxFractionDigits]="1"></p-inputNumber>
+    </div>
+    <div class="p-field p-col-12 p-md-6">
+      <label for="e-maxConnections">Max Connections</label>
+      <p-inputNumber inputId="e-maxConnections" name="maxConnections" [(ngModel)]="options.MaxConnections"
+                     [min]="-1"></p-inputNumber>
+    </div>
+    <div class="p-field p-col-12 p-md-6">
+      <label for="e-maxUploadSlots">Max Upload Slots</label>
+      <p-inputNumber inputId="e-maxUploadSlots" name="maxUploadSlots" [(ngModel)]="options.MaxUploadSlots"
+                     [min]="-1"></p-inputNumber>
+    </div>
+  </div>
+  <small class="t-hint">-1 means unlimited.</small>
+
+  <div class="t-section">Download</div>
+  <div class="p-field-checkbox">
+    <p-checkbox inputId="e-firstLastPieces" name="firstLastPieces" [binary]="true"
+                [(ngModel)]="options.PrioritizeFirstLastPieces"></p-checkbox>
+    <label for="e-firstLastPieces">Prioritise First and Last Pieces</label>
+  </div>
+
+  <div class="t-section">Seeding</div>
+  <div class="p-field-checkbox">
+    <p-checkbox inputId="e-stopAtRatio" name="stopAtRatio" [binary]="true" [(ngModel)]="options.StopAtRatio"
+                (ngModelChange)="onStopAtRatioChange($event)"></p-checkbox>
+    <label for="e-stopAtRatio">Stop At Ratio</label>
+  </div>
+  <div class="p-grid p-fluid">
+    <div class="p-field p-col-12 p-md-6">
+      <label for="e-stopRatio">Stop Ratio</label>
+      <p-inputNumber inputId="e-stopRatio" name="stopRatio" [(ngModel)]="options.StopRatio" [min]="0"
+                     [minFractionDigits]="0" [maxFractionDigits]="2" [disabled]="!options.StopAtRatio"></p-inputNumber>
+    </div>
+  </div>
+  <div class="p-field-checkbox">
+    <p-checkbox inputId="e-removeAtRatio" name="removeAtRatio" [binary]="true" [(ngModel)]="options.RemoveAtRatio"
+                [disabled]="!options.StopAtRatio"></p-checkbox>
+    <label for="e-removeAtRatio">Remove At Ratio (instead of stopping)</label>
+  </div>
+
+  <div class="t-section">When Finished</div>
+  <div class="p-field-checkbox">
+    <p-checkbox inputId="e-moveCompleted" name="moveCompleted" [binary]="true"
+                [(ngModel)]="options.MoveCompleted"></p-checkbox>
+    <label for="e-moveCompleted">Move Completed</label>
+  </div>
+  <div class="p-field">
+    <label for="e-moveCompletedPath">Moved Completed Path</label>
+    <t-location-input inputId="e-moveCompletedPath" [(value)]="options.MoveCompletedPath"
+                      [disabled]="!options.MoveCompleted"></t-location-input>
+    <small class="t-error" *ngIf="pathMissing">Choose a folder to move the data to.</small>
+  </div>
+
+  <small class="t-hint">To change where the data is now, use Move.</small>
+
+  <p-messages [(value)]="errorMessages"></p-messages>
+
+  <div class="p-d-flex p-flex-row p-justify-between t-actions">
+    <button pButton type="submit" label="Save" [icon]="submitIcon" [disabled]="!canSave"></button>
+    <button pButton type="button" class="p-button-danger" label="Cancel" icon="fas fa-times"
+            (click)="onCancel()"></button>
+  </div>
+</form>

@@ -367,6 +367,18 @@ func (api *Api) bind(development bool) {
 		HandlerFunc(api.DelugeHandler(TorrentHandler(httpMoveStorage)))
 	apiRouter.
 		Methods(http.MethodGet).
+		Path("/torrent/{id}/options").
+		HandlerFunc(api.DelugeHandler(TorrentHandler(httpTorrentOptions)))
+	apiRouter.
+		Methods(http.MethodPatch).
+		Path("/torrent/{id}/options").
+		HandlerFunc(api.DelugeHandler(TorrentHandler(httpUpdateTorrentOptions)))
+	apiRouter.
+		Methods(http.MethodPost).
+		Path("/torrent/{id}/reannounce").
+		HandlerFunc(api.DelugeHandler(TorrentHandler(httpReannounceTorrent)))
+	apiRouter.
+		Methods(http.MethodGet).
 		Path("/torrent/{id}/files").
 		HandlerFunc(api.DelugeHandler(TorrentHandler(httpTorrentFiles)))
 	apiRouter.
