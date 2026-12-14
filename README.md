@@ -18,6 +18,8 @@
 <img src="_docs/example-filter-state.jpg" height="450"/>
 </p>
 
+See the [User Guide](_docs/USER_GUIDE.md) for a walkthrough of every feature.
+
 #### Usage
 
 ```
