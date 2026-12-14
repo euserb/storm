@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .t-location-autocomplete {
+  display: flex;
+  width: 100%;
+
+  .p-autocomplete-input {
+    flex-grow: 1;
+    min-width: 0;
+  }
+}
+
+// The panel is appended to body, so it is styled outside the host
+::ng-deep .t-location-panel {
+  .t-location-option {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+
+    i {
+      opacity: .4;
+      margin-right: .5rem;
+    }
+
+    .t-location-name {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .t-location-parent {
+      opacity: .5;
+      font-size: .8rem;
+      margin-left: .6rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media only screen and (max-width: 750px) {
+  :host ::ng-deep .t-location-autocomplete {
+    .p-autocomplete-input, .p-autocomplete-dropdown {
+      min-height: 44px;
+    }
+
+    .p-autocomplete-dropdown {
+      min-width: 44px;
+    }
+  }
+
+  ::ng-deep .t-location-panel .p-autocomplete-item {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}

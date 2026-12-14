@@ -55,6 +55,8 @@ import { ApiKeyDialogComponent } from './components/api-key-dialog/api-key-dialo
 import { SessionStatusComponent } from './components/session-status/session-status.component';
 import {TorrentLocationDialogComponent} from './components/torrent-location-dialog/torrent-location-dialog.component';
 import {TorrentFilesDialogComponent} from './components/torrent-files-dialog/torrent-files-dialog.component';
+import {LocationInputComponent} from './components/location-input/location-input.component';
+import {AutoCompleteModule} from 'primeng/autocomplete';
 
 // @ts-ignore
 @NgModule({
@@ -82,6 +84,7 @@ import {TorrentFilesDialogComponent} from './components/torrent-files-dialog/tor
     SessionStatusComponent,
     TorrentLocationDialogComponent,
     TorrentFilesDialogComponent,
+    LocationInputComponent,
   ],
   imports: [
     BrowserModule,
@@ -107,6 +110,7 @@ import {TorrentFilesDialogComponent} from './components/torrent-files-dialog/tor
     MessagesModule,
     FileUploadModule,
     MultiSelectModule,
+    AutoCompleteModule,
   ],
   entryComponents: [],
   providers: [

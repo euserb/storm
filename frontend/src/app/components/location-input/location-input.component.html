@@ -1,0 +1,14 @@
+<p-autoComplete [ngModel]="value" (ngModelChange)="onChange($event)" [ngModelOptions]="{standalone: true}"
+                [suggestions]="suggestions" (completeMethod)="onComplete($event)"
+                [dropdown]="true" [minLength]="1" [delay]="150"
+                [inputId]="inputId" [placeholder]="placeholder" [disabled]="disabled" [autofocus]="autofocus"
+                appendTo="body" scrollHeight="260px"
+                styleClass="t-location-autocomplete" panelStyleClass="t-location-panel">
+  <ng-template let-path pTemplate="item">
+    <div class="t-location-option" [title]="path">
+      <i class="far fa-folder"></i>
+      <span class="t-location-name">{{name(path)}}</span>
+      <span class="t-location-parent">{{parent(path)}}</span>
+    </div>
+  </ng-template>
+</p-autoComplete>

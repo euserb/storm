@@ -3,13 +3,10 @@
 
   <div class="p-field">
     <label for="t-location-input" class="t-label">Download location</label>
-    <span class="p-input-icon-left">
-      <i class="far fa-folder"></i>
-      <input id="t-location-input" name="location" type="text" pInputText autofocus
-             autocomplete="off" autocapitalize="off" spellcheck="false"
-             [(ngModel)]="location" [disabled]="processing" placeholder="/downloads/folder">
-    </span>
-    <small class="t-hint">Deluge moves the existing data to this folder.</small>
+    <t-location-input inputId="t-location-input" [(value)]="location" [disabled]="processing"
+                      [exclude]="currentLocation" [autofocus]="true"
+                      placeholder="/downloads/folder"></t-location-input>
+    <small class="t-hint">Pick a folder with ▾ or type any path. Deluge moves the existing data to this folder.</small>
   </div>
 
   <p-messages [(value)]="errorMessages"></p-messages>

@@ -6,6 +6,7 @@ import {SelectItem} from 'primeng/api';
 import {FocusService} from './focus.service';
 import {DialogService} from 'primeng/dynamicdialog';
 import {PluginEnableComponent} from './components/plugin-enable/plugin-enable.component';
+import {LocationSuggestionsService} from './location-suggestions.service';
 
 type OptionalState = State | null;
 
@@ -112,7 +113,8 @@ export class AppComponent {
 
   get$: BehaviorSubject<OptionalState>;
 
-  constructor(private api: ApiService, private focus: FocusService, private dialogService: DialogService) {
+  constructor(private api: ApiService, private focus: FocusService, private dialogService: DialogService,
+              private locations: LocationSuggestionsService) {
     this.get$ = new BehaviorSubject<OptionalState>(null);
     this.refreshInterval(2000);
   }
@@ -180,6 +182,7 @@ export class AppComponent {
         this.sessionStatus = response.Session;
         this.diskSpace = {FreeBytes: response.DiskFree};
         this.torrents = response.Torrents;
+        this.locations.updateFromTorrents(response.Torrents);
 
         this.empty = this.torrents.length === 0;
         this.hashesInView = this.torrents.map(t => t.Hash);

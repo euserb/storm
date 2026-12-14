@@ -4,6 +4,7 @@ import {Observable} from 'rxjs';
 import {finalize} from 'rxjs/operators';
 import {Message} from 'primeng/api';
 import {ApiException, ApiService} from '../../api.service';
+import {LocationSuggestionsService} from '../../location-suggestions.service';
 
 @Component({
   selector: 't-torrent-location-dialog',
@@ -22,7 +23,8 @@ export class TorrentLocationDialogComponent {
   submitIcon = TorrentLocationDialogComponent.DefaultIcon;
   errorMessages: Message[] = [];
 
-  constructor(private ref: DynamicDialogRef, config: DynamicDialogConfig, private api: ApiService) {
+  constructor(private ref: DynamicDialogRef, config: DynamicDialogConfig, private api: ApiService,
+              private locations: LocationSuggestionsService) {
     this.id = config.data.id;
     this.name = config.data.name || '';
     this.currentLocation = config.data.currentLocation || '';
@@ -51,7 +53,10 @@ export class TorrentLocationDialogComponent {
         this.submitIcon = TorrentLocationDialogComponent.DefaultIcon;
       })
     ).subscribe(
-      _ => this.ref.close(path),
+      _ => {
+        this.locations.remember(path);
+        this.ref.close(path);
+      },
       (err: ApiException) => this.errorMessages = [err.message],
     );
   }

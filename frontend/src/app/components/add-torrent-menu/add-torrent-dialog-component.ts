@@ -4,6 +4,7 @@ import {Injector} from '@angular/core';
 import {catchError, finalize} from 'rxjs/operators';
 import {throwError} from 'rxjs';
 import {Message} from 'primeng/api';
+import {LocationSuggestionsService} from '../../location-suggestions.service';
 
 export class AddTorrentDialogComponentDirective<T> {
   public static DefaultIcon = 'far fa-plus-square';
@@ -14,11 +15,13 @@ export class AddTorrentDialogComponentDirective<T> {
   public errorMessages: Message[] = [];
 
   api: ApiService;
+  locations: LocationSuggestionsService;
   ref: DynamicDialogRef;
   data: Partial<T>;
 
   constructor(injector: Injector) {
     this.api = injector.get(ApiService) as ApiService;
+    this.locations = injector.get(LocationSuggestionsService) as LocationSuggestionsService;
     this.ref = injector.get(DynamicDialogRef) as DynamicDialogRef;
     this.data = (injector.get(DynamicDialogConfig) as DynamicDialogConfig).data || {};
     this.config = {
@@ -32,7 +35,18 @@ export class AddTorrentDialogComponentDirective<T> {
   }
 
   public submit(opt: AddTorrent): void {
-    const req: AddTorrentRequest = Object.assign({Options: this.config}, opt);
+    const options: TorrentOptions = {...this.config};
+    // An empty folder means "use Deluge's default", so don't send it
+    for (const field of ['DownloadLocation', 'MoveCompletedPath'] as const) {
+      const value = (options[field] || '').trim();
+      if (value) {
+        options[field] = value;
+      } else {
+        delete options[field];
+      }
+    }
+
+    const req: AddTorrentRequest = Object.assign({Options: options}, opt);
 
     this.submitIcon = 'fa-spin fas fa-spinner';
     this.submitIsDisabled = true;
@@ -50,7 +64,13 @@ export class AddTorrentDialogComponentDirective<T> {
         this.submitIsDisabled = false;
       })
     ).subscribe(
-      response => this.ref.close(response.ID)
+      response => {
+        this.locations.remember(this.config.DownloadLocation);
+        if (this.config.MoveCompleted) {
+          this.locations.remember(this.config.MoveCompletedPath);
+        }
+        this.ref.close(response.ID);
+      }
     );
   }
 }

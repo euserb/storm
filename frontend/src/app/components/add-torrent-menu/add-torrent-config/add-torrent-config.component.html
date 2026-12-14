@@ -89,7 +89,8 @@
 
         <div class="p-field p-col-12">
           <label for="o-downloadLocation">Download Location</label>
-          <input pInputText inputId="o-downloadLocation" [(ngModel)]="config.DownloadLocation">
+          <t-location-input inputId="o-downloadLocation" [(value)]="config.DownloadLocation"
+                            placeholder="Deluge default"></t-location-input>
         </div>
 
       </div>
@@ -104,8 +105,8 @@
 
         <div class="p-field p-col-12 p-md-9">
           <label for="o-moveCompletedPath">Moved Completed Path</label>
-          <input pInputText inputId="o-moveCompletedPath" [(ngModel)]="config.MoveCompletedPath"
-                 [disabled]="!config.MoveCompleted">
+          <t-location-input inputId="o-moveCompletedPath" [(value)]="config.MoveCompletedPath"
+                            [disabled]="!config.MoveCompleted"></t-location-input>
         </div>
 
       </div>

@@ -145,7 +145,20 @@ Each add dialog has a collapsed **Torrent Options** section. Leave it closed to 
 | Download Location | Folder to download into, as seen by Deluge |
 | Move Completed / Moved Completed Path | Move the data to another folder when the download finishes |
 
-All paths are paths on the **Deluge** machine or container, not on your device. With Docker, use the path inside the Deluge container, for example `/downloads/movies`.
+All paths are paths on the **Deluge** machine or container, not on your device. With Docker, use the path inside the Deluge container, for example `/downloads/movies`. Leave **Download Location** empty to use Deluge's default folder.
+
+**Download Location** and **Moved Completed Path** suggest folders as you type. See [Folder suggestions](#folder-suggestions).
+
+### Folder suggestions
+
+Wherever Storm asks for a folder (adding a torrent, or [moving](#8-moving-a-torrents-data) one), it suggests folders you already use:
+
+- every folder your current torrents are stored in, with the most used first
+- folders you entered recently in Storm on this device, even if no torrent is stored there yet
+
+Type part of a name, such as `ser` for `/downloads/Series`, to narrow the list. Tap **▾** to see every suggestion. Folders whose name starts with what you typed are listed first. You can always ignore the suggestions and type any other path.
+
+Recent folders are saved in the browser, so each device and browser has its own list. Clearing the site's data removes them; folders used by torrents come back on their own.
 
 ---
 
@@ -274,7 +287,7 @@ Notes:
 Tap the **Move** (folder) button on a card.
 
 1. The dialog shows the torrent name and its current download location.
-2. Enter the new folder, as seen by Deluge. For example, if Deluge's container maps your downloads share to `/downloads`, use `/downloads/movies`, not the path on your NAS or computer.
+2. Pick the new folder from the [suggestions](#folder-suggestions) (tap **▾** to see them all), or type it. Paths are as seen by Deluge: if Deluge's container maps your downloads share to `/downloads`, use `/downloads/movies`, not the path on your NAS or computer. The torrent's current folder is left out of the suggestions.
 3. Click **Move**. The button stays disabled while the field is empty or still contains the current folder.
 
 Deluge moves the existing files and creates the destination folder if it doesn't exist. The card shows **Moving** while the files are copied, then returns to its previous state. The torrent continues downloading or seeding from the new location.
