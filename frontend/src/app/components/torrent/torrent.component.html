@@ -39,7 +39,7 @@
       </p-progressBar>
     </div>
 
-    <div class="p-d-flex p-flex-row p-justify-between t-details">
+    <div class="t-details">
       <div class="t-info p-d-flex p-flex-row p-flex-wrap">
         <span pTooltip="Download speed">
           <i class="fas fa-download"></i>
@@ -62,6 +62,14 @@
         </span>
       </div>
 
+      <div class="t-location" [title]="torrent.DownloadLocation">
+        <i class="far fa-folder"></i>
+        <span>{{torrent.DownloadLocation}}</span>
+      </div>
+
+      <t-delete-torrent-overlay #remove [torrents]="[hash]"
+                                (removed)="removed.emit($event)"></t-delete-torrent-overlay>
+
       <div class="t-controls">
         <button pButton pRipple (click)="onFiles()" type="button" icon="fas fa-list-ul"
                 class="p-button-text"
@@ -76,8 +84,6 @@
                 class="p-button-text"
                 [pTooltip]="torrent.State == 'Paused' ? 'Resume' : 'Pause'"></button>
 
-        <t-delete-torrent-overlay #remove [torrents]="[hash]"
-                                  (removed)="removed.emit($event)"></t-delete-torrent-overlay>
         <button pButton pRipple (click)="remove.toggle($event)" type="button" icon="far fa-trash-alt"
                 class="p-button-text p-button-danger"
                 pTooltip="Remove"></button>

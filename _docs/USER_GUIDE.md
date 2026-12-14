@@ -236,8 +236,9 @@ Each card shows:
 | ↓ / ↑ | Current download and upload speed |
 | Leaf icon | Time spent seeding |
 | % icon | Share ratio (uploaded ÷ downloaded) |
+| Folder icon | Where the data is stored, as seen by Deluge. Long paths are shortened; hover to see the full path |
 
-Buttons on the right of the card:
+Buttons on the right of the card (on a phone, in a row along the bottom of the card):
 
 | Button | Action |
 |---|---|

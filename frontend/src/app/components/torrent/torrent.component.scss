@@ -27,16 +27,79 @@
   justify-content: center;
 }
 
+// Desktop: stats and location on the left, buttons on the right.
+// Mobile: stats, location and buttons each on their own line.
+.t-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "info controls"
+    "location controls";
+  align-items: center;
+}
+
+.t-info {
+  grid-area: info;
+}
+
+// Holds only the popup (shown over the page), so it must not take a grid cell
+t-delete-torrent-overlay {
+  position: absolute;
+}
+
+.t-location {
+  grid-area: location;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  opacity: .4;
+  padding: 0 .4rem .4rem;
+
+  & i {
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .t-controls {
-  text-align: right;
+  grid-area: controls;
+  display: flex;
+  justify-content: flex-end;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 @media only screen and (max-width: 750px) {
-  .t-controls button.p-button {
-    min-width: 44px;
-    min-height: 44px;
+  .t-details {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "info"
+      "location"
+      "controls";
+  }
+
+  .t-info {
+    justify-content: space-between;
+
+    & span:not(:last-child) {
+      margin-right: 8px;
+    }
+  }
+
+  .t-controls {
+    justify-content: space-around;
+    border-top: 1px solid var(--surface-d);
+    padding-top: .2rem;
+
+    & button.p-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
   }
 }
 
