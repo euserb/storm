@@ -1,0 +1,143 @@
+<div class="t-settings" tEdgeSwipe (swipeClose)="ref.close()">
+
+  <!-- Display -->
+  <section>
+    <h3>Display</h3>
+
+    <div class="t-row">
+      <label for="s-refresh">Refresh every</label>
+      <p-dropdown inputId="s-refresh" [options]="refreshOptions" [ngModel]="settings.refreshInterval"
+                  (onChange)="onRefreshInterval($event.value)" appendTo="body"></p-dropdown>
+    </div>
+
+    <div class="t-row">
+      <label for="s-badge">App icon badge</label>
+      <p-inputSwitch inputId="s-badge" [ngModel]="settings.badgeEnabled" [disabled]="!badgeAvailable"
+                     (onChange)="onBadgeToggle($event.checked)"></p-inputSwitch>
+    </div>
+    <small class="t-note" *ngIf="badgeAvailable">
+      Shows the number of active downloads on the app icon. It needs notifications to be allowed.
+      While Storm is closed, the badge only changes when a notification arrives, because iOS does not
+      allow silent updates.
+    </small>
+    <small class="t-note" *ngIf="!badgeAvailable">
+      The app icon badge is only available in the home-screen app on iOS 16.4 or later, over HTTPS.
+    </small>
+  </section>
+
+  <!-- Add torrent -->
+  <section>
+    <h3>Add torrent</h3>
+
+    <div class="t-field">
+      <label for="s-folder">Default download folder</label>
+      <t-location-input inputId="s-folder" [value]="settings.addDefaults.downloadLocation"
+                        (valueChange)="onDefaultFolder($event)" placeholder="Deluge default"></t-location-input>
+      <small class="t-note">Pre-filled when adding a torrent. Leave empty to use Deluge's default folder.</small>
+    </div>
+
+    <div class="t-row">
+      <label for="s-paused">Add paused</label>
+      <p-inputSwitch inputId="s-paused" [ngModel]="settings.addDefaults.addPaused"
+                     (onChange)="onDefaultPaused($event.checked)"></p-inputSwitch>
+    </div>
+
+    <ng-container *ngIf="showShortcut">
+      <div class="t-field">
+        <label>Add to Storm shortcut</label>
+        <small class="t-note">
+          Adds Storm to the share menu, so magnet links open here. When the shortcut is added,
+          iOS asks for the Storm address: copy it first.
+        </small>
+        <div class="p-inputgroup t-address">
+          <input #address pInputText readonly [value]="stormAddress" aria-label="Storm address">
+          <button pButton type="button" icon="far fa-copy" class="t-button-alt" label="Copy"
+                  (click)="onCopyAddress(address)"></button>
+        </div>
+        <small class="t-note" *ngIf="copied">Copied.</small>
+        <small class="t-note" *ngIf="copyFailed">Copying is not available: select the address and copy it.</small>
+        <button pButton type="button" icon="fas fa-download" label="Install the Add to Storm shortcut"
+                class="t-wide" (click)="onInstallShortcut()"></button>
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- Notifications -->
+  <section>
+    <h3>Notifications</h3>
+
+    <div *ngIf="pushLoading" class="t-note">Checking…</div>
+
+    <ng-container *ngIf="!pushLoading">
+      <ng-container [ngSwitch]="pushReason">
+        <small class="t-note" *ngSwitchCase="'https'">
+          Notifications, the app icon badge and opening without a connection need Storm to be served over HTTPS.
+        </small>
+        <small class="t-note" *ngSwitchCase="'install'">
+          Notifications need Storm on the home screen: in Safari tap Share, then Add to Home Screen,
+          and open Storm from there. iOS 16.4 or later is required.
+        </small>
+        <small class="t-note" *ngSwitchCase="'unsupported'">
+          This browser does not support notifications.
+        </small>
+        <small class="t-note" *ngSwitchCase="'server'">
+          Notifications are not set up on this Storm server. The server operator must set a data directory
+          (STORM_DATA_DIR).
+        </small>
+      </ng-container>
+
+      <div class="t-row">
+        <label for="s-push">Download finished</label>
+        <p-inputSwitch inputId="s-push" [(ngModel)]="subscribed" [disabled]="!!pushReason || pushBusy"
+                       (onChange)="onNotificationsToggle($event.checked)"></p-inputSwitch>
+      </div>
+
+      <div class="t-row">
+        <label for="s-start">Download started</label>
+        <p-inputSwitch inputId="s-start" [(ngModel)]="notifyOnStart" [disabled]="!subscribed || pushBusy"
+                       (onChange)="onNotifyOnStartToggle($event.checked)"></p-inputSwitch>
+      </div>
+      <small class="t-note">
+        Notifications are sent by the Storm server for every torrent in Deluge, whether it was added here,
+        with the shortcut or by another app.
+      </small>
+
+      <button *ngIf="subscribed" pButton type="button" icon="far fa-bell" label="Send test notification"
+              class="t-button-alt t-wide" [disabled]="pushBusy" (click)="onTest()"></button>
+
+      <p-messages [(value)]="pushMessages"></p-messages>
+    </ng-container>
+  </section>
+
+  <!-- Maintenance -->
+  <section>
+    <h3>Maintenance</h3>
+
+    <button pButton type="button" class="t-button-alt t-wide" icon="far fa-folder"
+            [label]="confirming === 'folders' ? 'Tap again to clear recent folders' : 'Clear recent folders'"
+            (click)="onClearFolders()"></button>
+
+    <button *ngIf="environment.authRequired" pButton type="button" class="t-button-alt t-wide" icon="fas fa-key"
+            [label]="confirming === 'key' ? 'Tap again to forget the API key' : 'Forget API key'"
+            (click)="onForgetKey()"></button>
+
+    <button pButton type="button" class="t-button-alt t-wide" icon="fas fa-redo" label="Reload Storm"
+            (click)="onReload()"></button>
+
+    <p-messages [(value)]="maintenanceMessages"></p-messages>
+  </section>
+
+  <!-- About -->
+  <section>
+    <h3>About</h3>
+    <div class="t-row"><span>Version</span><span class="t-value">{{version}}</span></div>
+    <div class="t-row">
+      <span>Mode</span>
+      <span class="t-value">{{platform.standalone ? 'Home-screen app' : 'Browser'}}{{platform.secure ? ', HTTPS' : ''}}</span>
+    </div>
+    <div class="t-row" *ngIf="push.registrationError">
+      <span>Offline support</span>
+      <span class="t-value t-error">{{push.registrationError}}</span>
+    </div>
+  </section>
+</div>

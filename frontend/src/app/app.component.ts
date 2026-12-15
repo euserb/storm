@@ -1,8 +1,14 @@
 import {AfterViewInit, Component} from '@angular/core';
-import {BehaviorSubject, combineLatest, EMPTY, forkJoin, Observable, of, timer} from 'rxjs';
-import {catchError, filter, mergeMap, switchMap} from 'rxjs/operators';
-import {ApiService, DiskSpace, Hash, SessionStatus, State, Torrent, ViewTorrent} from './api.service';
+import {BehaviorSubject, combineLatest, EMPTY, merge, Observable, of, Subject, timer} from 'rxjs';
+import {catchError, distinctUntilChanged, filter, finalize, map, mergeMap, switchMap} from 'rxjs/operators';
+import {ApiService, DiskSpace, Hash, SessionStatus, Torrent, ViewTorrent} from './api.service';
 import {SelectItem} from 'primeng/api';
+import {PreferencesService} from './preferences.service';
+import {PlatformService} from './platform.service';
+import {BadgeService} from './badge.service';
+import {PushService} from './push.service';
+import {SettingsDialogService} from './components/settings-dialog/settings-dialog.component';
+import {OptionalState, SORT_OPTIONS, STATE_FILTER_OPTIONS} from './view-options';
 import {FocusService} from './focus.service';
 import {DialogService} from 'primeng/dynamicdialog';
 import {PluginEnableComponent} from './components/plugin-enable/plugin-enable.component';
@@ -34,9 +40,6 @@ export function magnetFromLocation(search: string): string | null {
   return value.startsWith('magnet:') ? value : null;
 }
 
-type OptionalState = State | null;
-
-
 @Component({
   selector: 't-root',
   templateUrl: './app.component.html',
@@ -46,71 +49,8 @@ export class AppComponent implements AfterViewInit {
   sortByField: keyof Torrent = null;
   sortReverse = false;
 
-  sortOptions: SelectItem<keyof Torrent>[] = [
-    {
-      label: 'State',
-      value: 'State'
-    },
-    {
-      label: 'Added',
-      value: 'TimeAdded'
-    },
-    {
-      label: 'Progress',
-      value: 'Progress'
-    },
-    {
-      label: 'ETA',
-      value: 'ETA'
-    },
-    {
-      label: 'Name',
-      value: 'Name'
-    },
-    {
-      label: 'Size',
-      value: 'TotalSize'
-    },
-    {
-      label: 'Ratio',
-      value: 'Ratio'
-    },
-    {
-      label: 'Seeding',
-      value: 'SeedingTime'
-    }
-  ];
-
-  filterStatesOptions: SelectItem<OptionalState>[] = [
-    {
-      label: 'All',
-      value: null,
-    },
-    {
-      label: 'Active',
-      value: 'Active'
-    },
-    {
-      label: 'Queued',
-      value: 'Queued',
-    },
-    {
-      label: 'Downloading',
-      value: 'Downloading',
-    },
-    {
-      label: 'Seeding',
-      value: 'Seeding',
-    },
-    {
-      label: 'Paused',
-      value: 'Paused'
-    },
-    {
-      label: 'Error',
-      value: 'Error'
-    }
-  ];
+  sortOptions: SelectItem<keyof Torrent>[] = SORT_OPTIONS;
+  filterStatesOptions: SelectItem<OptionalState>[] = STATE_FILTER_OPTIONS;
 
   searchText: string;
 
@@ -139,10 +79,56 @@ export class AppComponent implements AfterViewInit {
 
   get$: BehaviorSubject<OptionalState>;
 
+  /** Emits to refresh the list now, for example after pull-to-refresh */
+  private refreshNow$ = new Subject<void>();
+  /** True while a pull-to-refresh request is running */
+  pullRefreshing = false;
+
   constructor(private api: ApiService, private focus: FocusService, private dialogService: DialogService,
-              private locations: LocationSuggestionsService) {
-    this.get$ = new BehaviorSubject<OptionalState>(null);
-    this.refreshInterval(2000);
+              private locations: LocationSuggestionsService,
+              private prefs: PreferencesService,
+              public platform: PlatformService,
+              private badge: BadgeService,
+              private push: PushService,
+              private settingsDialog: SettingsDialogService) {
+    platform.applyRootClass();
+    push.register();
+
+    // Saved view preferences apply before the first list is loaded
+    const saved = prefs.value;
+    this.sortByField = saved.sortField;
+    this.sortReverse = saved.sortReverse;
+    this.get$ = new BehaviorSubject<OptionalState>(saved.stateFilter);
+
+    this.refreshInterval();
+  }
+
+  get stateFilter(): OptionalState {
+    return this.get$.value;
+  }
+
+  onSortField(field: keyof Torrent): void {
+    this.sortByField = field;
+    this.prefs.update({sortField: field});
+  }
+
+  onSortReverse(): void {
+    this.sortReverse = !this.sortReverse;
+    this.prefs.update({sortReverse: this.sortReverse});
+  }
+
+  onStateFilter(state: OptionalState): void {
+    this.prefs.update({stateFilter: state});
+    this.get$.next(state);
+  }
+
+  onOpenSettings(): void {
+    this.settingsDialog.open();
+  }
+
+  onPullRefresh(): void {
+    this.pullRefreshing = true;
+    this.refreshNow$.next();
   }
 
 
@@ -167,13 +153,15 @@ export class AppComponent implements AfterViewInit {
   }
 
   /**
-   * Updates the list of torrents at every given interval,
-   * or when the selected $get state is updated.
-   * @param interval
-   * Update interval in milliseconds
+   * Updates the list of torrents at the interval chosen in Settings,
+   * when the selected $get state is updated, and on refreshNow$.
    */
-  private refreshInterval(interval: number): void {
-    const timer$ = timer(0, interval);
+  private refreshInterval(): void {
+    const timer$ = this.prefs.settings$.pipe(
+      map(s => s.refreshInterval),
+      distinctUntilChanged(),
+      switchMap(ms => merge(timer(0, ms), this.refreshNow$)),
+    );
 
     // Ensure the label plugin is enabled
     const labelPluginEnabled$ = this.api.plugins().pipe(
@@ -201,6 +189,8 @@ export class AppComponent implements AfterViewInit {
           this.lastEtag = null;
           return EMPTY;
         }),
+        // An unchanged list (304) also ends the pull-to-refresh spinner
+        finalize(() => this.pullRefreshing = false),
       )),
     ).subscribe(
       response => {
@@ -209,6 +199,11 @@ export class AppComponent implements AfterViewInit {
         this.diskSpace = {FreeBytes: response.DiskFree};
         this.torrents = response.Torrents;
         this.locations.updateFromTorrents(response.Torrents);
+
+        // The badge counts all downloads, so only update it from lists that include every downloading torrent
+        if (this.get$.value === null || this.get$.value === 'Downloading') {
+          this.badge.update(response.Torrents);
+        }
 
         this.empty = this.torrents.length === 0;
         this.hashesInView = this.torrents.map(t => t.Hash);

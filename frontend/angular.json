@@ -25,7 +25,8 @@
             "aot": true,
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/sw.js"
             ],
             "styles": [
               "node_modules/primeng/resources/primeng.min.css",

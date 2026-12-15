@@ -203,6 +203,24 @@ export interface TorrentOptionValues {
   MoveCompletedPath?: string;
 }
 
+export interface PushStatus {
+  /** False when the server has no data directory or VAPID keys configured */
+  Available: boolean;
+  PublicKey: string;
+  /** Whether the endpoint passed in the request is registered */
+  Subscribed: boolean;
+  NotifyOnStart: boolean;
+}
+
+export interface PushSubscribeRequest {
+  Endpoint: string;
+  Keys: {
+    P256dh: string;
+    Auth: string;
+  };
+  NotifyOnStart: boolean;
+}
+
 export interface ViewUpdate {
   Torrents: ViewTorrent[];
   Session: SessionStatus;
@@ -279,6 +297,40 @@ export class ApiService {
 
   private url(endpoint: string): string {
     return `${this.environment.baseApiPath}${endpoint}`;
+  }
+
+  /**
+   * Whether push notifications are available and, for an endpoint, whether it is registered
+   */
+  public pushStatus(endpoint?: string): Observable<PushStatus> {
+    let params = new HttpParams();
+    if (endpoint) {
+      params = params.set('endpoint', endpoint);
+    }
+    return this.http.get<PushStatus>(this.url('push'), {params});
+  }
+
+  public pushSubscribe(req: PushSubscribeRequest): Observable<void> {
+    return this.http.post<void>(this.url('push/subscriptions'), req);
+  }
+
+  public pushSetNotifyOnStart(endpoint: string, notifyOnStart: boolean): Observable<void> {
+    return this.http.patch<void>(this.url('push/subscriptions'), {Endpoint: endpoint, NotifyOnStart: notifyOnStart});
+  }
+
+  public pushUnsubscribe(endpoint: string): Observable<void> {
+    return this.http.post<void>(this.url('push/unsubscribe'), {Endpoint: endpoint});
+  }
+
+  public pushTest(endpoint: string): Observable<void> {
+    return this.http.post<void>(this.url('push/test'), {Endpoint: endpoint});
+  }
+
+  /**
+   * Forgets the API key stored in the browser cookie
+   */
+  public logout(): Observable<void> {
+    return this.http.post<void>(this.url('session/logout'), null);
   }
 
   /**

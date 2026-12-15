@@ -16,6 +16,9 @@ This guide covers setup, then every part of the interface.
 - [9a. Torrent details and options](#9a-torrent-details-and-options)
 - [10. The status bar](#10-the-status-bar)
 - [11. Using Storm on a phone](#11-using-storm-on-a-phone)
+- [11a. The home-screen app](#11a-the-home-screen-app)
+- [11b. Settings](#11b-settings)
+- [11c. Notifications and the app icon badge](#11c-notifications-and-the-app-icon-badge)
 - [12. Troubleshooting](#12-troubleshooting)
 
 ---
@@ -72,6 +75,36 @@ Open `http://<host>:8221` in a browser.
 | `LISTEN_ADDR` | `:8221` | Address and port Storm listens on |
 | `POOL_MAX_CONNECTIONS` | `5` | Maximum connections from Storm to Deluge |
 | `POOL_IDLE_TIME` | `30s` | Close unused Deluge connections after this time |
+| `TLS_CERT_FILE` | (off) | PEM certificate chain. With `TLS_KEY_FILE`, Storm serves HTTPS. See [HTTPS](#https) |
+| `TLS_KEY_FILE` | (off) | PEM private key for `TLS_CERT_FILE` |
+| `STORM_DATA_DIR` | (off) | Folder for push subscriptions and generated push keys. Needed for [notifications](#11c-notifications-and-the-app-icon-badge) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | (generated) | Your own push keys instead of generated ones. Set both or neither |
+| `VAPID_SUBJECT` | `https://github.com/relvacode/storm` | Contact URL or `mailto:` address sent to push services |
+| `STORM_SHORTCUT_LINK` | (off) | Shared iCloud link of the Add to Storm shortcut, offered in Settings. See [Publishing the shortcut link](#publishing-the-shortcut-link) |
+
+### HTTPS
+
+Notifications, the app icon badge and opening without a connection only work when Storm is reached over HTTPS. Storm can serve HTTPS itself with a certificate you already have (for example from Let's Encrypt); plain HTTP stays the default.
+
+```yaml
+services:
+  storm:
+    # ...
+    environment:
+      - TLS_CERT_FILE=/certs/fullchain.pem
+      - TLS_KEY_FILE=/certs/privkey.pem
+      - STORM_DATA_DIR=/data
+    volumes:
+      - /path/to/certs:/certs:ro
+      - storm-data:/data
+volumes:
+  storm-data:
+```
+
+- The certificate file may contain the full chain, including intermediate certificates.
+- The certificate must be valid for the name you open Storm with, so open it by that name (for example `https://storm.example.com:8221`), not by IP address.
+- When the certificate is renewed, Storm picks up the new files within about a minute, without a restart.
+- A reverse proxy that terminates HTTPS in front of Storm works too; then leave `TLS_CERT_FILE` and `TLS_KEY_FILE` unset.
 
 ### Deluge version differences
 
@@ -141,7 +174,7 @@ Safari on the iPhone can't open magnet links in Storm when you tap them. A Short
 2. Open the shortcut's details (**ⓘ**, or the menu next to its name) and turn on **Show in Share Sheet**.
 3. The first action now reads *Receive … input from Share Sheet*. Tap the input types and keep only **URLs** and **Text**. Under *If there's no input*, choose **Get Clipboard**.
 4. Add the action **URL Encode**. It should read *Encode **Shortcut Input***.
-5. Add the action **Text**. Type your Storm address followed by `/?magnet=`, for example `http://192.168.50.30:8221/?magnet=`. Directly after it, with no space, insert the variable **URL Encoded Text**.
+5. Add the action **Text**. Type your Storm address followed by `/?magnet=`, for example `https://storm.example.com/?magnet=`. Directly after it, with no space, insert the variable **URL Encoded Text**.
 6. Add the action **Open URLs**. It should read *Open **Text***.
 7. Tap **Done**.
 
@@ -157,7 +190,9 @@ If **Add to Storm** isn't offered for a link, long-press it, tap **Copy**, then 
 
 Notes:
 
-- Storm opens in Safari even if you added it to the home screen. iOS doesn't let links open home-screen web apps.
+- Storm opens in your default browser even if you added it to the home screen. iOS doesn't let links open home-screen web apps.
+- When Storm uses HTTPS, the address in the shortcut must start with `https://`.
+- If the server operator has [published the shortcut](#publishing-the-shortcut-link), you can skip building it: open **Settings** in Storm, copy the Storm address, tap **Install the Add to Storm shortcut**, and paste the address when iOS asks for it.
 - Any page or tool can use the same address: `http://<storm>/?magnet=<URL-encoded magnet link>`. Reloading the page afterwards doesn't open the dialog again.
 
 ### Torrent options
@@ -431,6 +466,73 @@ Storm can run like an app, without the browser's address bar:
 
 ---
 
+## 11a. The home-screen app
+
+When Storm is opened from its home-screen icon (see [Add Storm to the home screen](#add-storm-to-the-home-screen)), it behaves like an app. In a browser it stays as described in the rest of this guide.
+
+- **Tab bar**: Add, Pause/Resume, Remove, Sort and Settings sit in a bar at the bottom of the screen, within reach of your thumb, instead of behind the ☰ and filter menus. Pause/Resume and Remove act on the torrents currently shown, like the toolbar buttons. Sort is highlighted while a state filter is active. The session status line sits just above the bar.
+- **Under the status bar**: the toolbar extends under the clock and battery.
+- **Pull to refresh**: at the top of the list, pull down and let go to refresh straight away.
+- **Swipe back**: in the torrent details or Settings, swipe right from the left edge of the screen to close them.
+
+## 11b. Settings
+
+Open **Settings** from the tab bar, or from the gear button in the toolbar in a browser. Settings are saved on each device separately.
+
+- **Display**
+  - **Refresh every**: how often the list refreshes (1 to 30 seconds; default 2). Refreshing pauses while Storm is in the background and catches up when you come back.
+  - **App icon badge**: see [Notifications and the app icon badge](#11c-notifications-and-the-app-icon-badge).
+- **Add torrent**
+  - **Default download folder**: pre-filled when adding a torrent, with [folder suggestions](#folder-suggestions). Leave it empty to use Deluge's default.
+  - **Add paused**: the starting value of *Add Paused* in the add dialogs.
+  - **Add to Storm shortcut** (iPhone and iPad, when the server offers it): copy the Storm address and install the shortcut.
+- **Notifications**: see the next section.
+- **Maintenance**
+  - **Clear recent folders**: forgets the folders you typed. Folders used by torrents are still suggested.
+  - **Forget API key** (when `STORM_API_KEY` is set): Storm asks for the key again.
+  - **Reload Storm**: deletes the app files saved on the device and loads them again.
+- **About**: the Storm version and how Storm is running.
+
+Storm also remembers the sort order and state filter you choose, on each device.
+
+## 11c. Notifications and the app icon badge
+
+Storm can notify you when a download finishes, and optionally when one starts. On iPhone and iPad this needs:
+
+- iOS or iPadOS 16.4 or later,
+- Storm [served over HTTPS](#https),
+- Storm opened from its home-screen icon,
+- a data directory set on the server (`STORM_DATA_DIR`).
+
+Settings explains which of these is missing.
+
+To turn notifications on:
+
+1. Open **Settings → Notifications** and turn on **Download finished**.
+2. Allow notifications when iOS asks.
+3. Tap **Send test notification** to check that they arrive.
+
+Turn on **Download started** to also be told when a torrent is added. It is off by default.
+
+Notifications are sent by the Storm server, which watches Deluge itself. They arrive for every torrent, however it was added: from the home-screen app, a browser, the Add to Storm shortcut, or another program that uses Deluge. Each device chooses on its own whether it gets notifications. Torrents that are already in Deluge when Storm starts don't trigger notifications.
+
+**App icon badge**: the icon shows the number of active downloads. It needs notifications to be allowed. iOS only lets the badge change when a notification arrives or while Storm is open, so while Storm is closed the badge catches up with the next notification. Turn it off under **Settings → Display**.
+
+If you turn notifications off in the iOS Settings app, turn them back on there under **Notifications → Storm**.
+
+### Publishing the shortcut link
+
+For server operators: you can publish the Add to Storm shortcut once, so users can install it from Settings instead of building it.
+
+1. On an iPhone, build the shortcut as in [Create the shortcut](#create-the-shortcut-once).
+2. Add an import question for the Storm address in the **Text** action, for example "What is your Storm address?", so each user enters their own address when they add the shortcut. Where this option sits depends on the iOS version; look for **Setup** or **Import Questions** in the shortcut's details. Replace your own address with a placeholder such as `https://storm.example.com` before sharing.
+3. Tap **Share → Copy iCloud Link**.
+4. Set the link in `STORM_SHORTCUT_LINK` and restart Storm.
+
+Users then see **Install the Add to Storm shortcut** in Settings, next to their own Storm address to paste in the import question.
+
+---
+
 ## 12. Troubleshooting
 
 | Problem | What to check |
@@ -442,3 +544,6 @@ Storm can run like an app, without the browser's address bar:
 | Torrent shows Error after a move | Deluge couldn't write to the new folder. Check the path exists inside the Deluge container, the permissions (`PUID`/`PGID` on linuxserver images) and free space |
 | No changes after updating Storm | Rebuild the image (`docker compose up -d --build storm`), then reload the page with a hard refresh (Cmd+Shift+R or Ctrl+Shift+R) |
 | "The Deluge plugin Label must be enabled" | Click **Enable**. If it fails, enable the Label plugin in Deluge's own preferences |
+| Notifications switch is greyed out | Read the note above it in Settings: Storm needs HTTPS, the home-screen app (on iOS 16.4 or later) and `STORM_DATA_DIR` on the server |
+| No notifications after turning them on | Use **Send test notification**. Check **Notifications → Storm** in the iOS Settings app and that Focus modes allow Storm |
+| Old version after updating Storm | Open **Settings → Reload Storm** |

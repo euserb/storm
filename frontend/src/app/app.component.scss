@@ -113,4 +113,29 @@ t-breakpoint-overlay {
   position: fixed;
   bottom: 0;
   width: 100%;
+
+  // Home-screen app: the session status sits directly above the tab bar
+  &.t-above-tab-bar {
+    bottom: calc(var(--t-tab-bar-height) + 1px + env(safe-area-inset-bottom));
+    z-index: 2;
+  }
+}
+
+.t-settings-button {
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+// Home-screen app: the tab bar is fixed to the bottom, below dialogs (PrimeNG masks use z-index 1000+)
+.t-tab-bar-host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+}
+
+// Room for the session status and the tab bar, so the last card can be scrolled fully into view
+.layout-content.t-has-tab-bar {
+  padding-bottom: calc(var(--t-tab-bar-height) + var(--t-session-status-height) + env(safe-area-inset-bottom) + 1rem);
 }

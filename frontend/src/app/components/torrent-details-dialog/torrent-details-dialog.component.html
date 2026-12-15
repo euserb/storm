@@ -1,7 +1,7 @@
 <ng-template #infinite>∞</ng-template>
 <ng-template #none>—</ng-template>
 
-<div class="t-details" *ngIf="torrent">
+<div class="t-details" *ngIf="torrent" tEdgeSwipe (swipeClose)="onRemoved()">
   <div class="t-head">
     <div class="t-name">{{torrent.Name}}</div>
     <div class="t-sub">

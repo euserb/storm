@@ -1,3 +1,17 @@
+:root {
+  --t-tab-bar-height: 56px;
+  --t-session-status-height: 28px;
+}
+
+// Home-screen app: the page runs under the iOS status bar, so the toolbar keeps its controls below it
+html.standalone {
+  overscroll-behavior-y: contain;
+
+  .p-menubar {
+    padding-top: calc(.5rem + env(safe-area-inset-top));
+  }
+}
+
 body {
   background-color: var(--surface-b);
   padding: 0;

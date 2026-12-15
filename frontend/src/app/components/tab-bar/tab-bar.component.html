@@ -1,0 +1,26 @@
+<nav class="t-tab-bar">
+  <button type="button" class="t-tab" (click)="add.emit($event)">
+    <i class="fas fa-plus"></i>
+    <span>Add</span>
+  </button>
+
+  <button type="button" class="t-tab" [disabled]="empty" (click)="toggleState.emit($event)">
+    <i [class]="allPaused ? 'fas fa-play' : 'fas fa-pause'"></i>
+    <span>{{allPaused ? 'Resume' : 'Pause'}}</span>
+  </button>
+
+  <button type="button" class="t-tab t-tab-danger" [disabled]="empty" (click)="remove.emit($event)">
+    <i class="far fa-trash-alt"></i>
+    <span>Remove</span>
+  </button>
+
+  <button type="button" class="t-tab" [class.t-active]="filterActive" (click)="sort.emit($event)">
+    <i class="fas fa-filter"></i>
+    <span>Sort</span>
+  </button>
+
+  <button type="button" class="t-tab" (click)="settings.emit($event)">
+    <i class="fas fa-cog"></i>
+    <span>Settings</span>
+  </button>
+</nav>

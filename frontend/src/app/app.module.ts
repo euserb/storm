@@ -58,6 +58,11 @@ import {TorrentFilesDialogComponent} from './components/torrent-files-dialog/tor
 import {LocationInputComponent} from './components/location-input/location-input.component';
 import {AutoCompleteModule} from 'primeng/autocomplete';
 import {TabViewModule} from 'primeng/tabview';
+import {InputSwitchModule} from 'primeng/inputswitch';
+import {TabBarComponent} from './components/tab-bar/tab-bar.component';
+import {PullToRefreshComponent} from './components/pull-to-refresh/pull-to-refresh.component';
+import {SettingsDialogComponent} from './components/settings-dialog/settings-dialog.component';
+import {EdgeSwipeDirective} from './edge-swipe.directive';
 import {TorrentOptionsDialogComponent} from './components/torrent-options-dialog/torrent-options-dialog.component';
 
 // @ts-ignore
@@ -88,6 +93,10 @@ import {TorrentOptionsDialogComponent} from './components/torrent-options-dialog
     TorrentFilesDialogComponent,
     LocationInputComponent,
     TorrentOptionsDialogComponent,
+    TabBarComponent,
+    PullToRefreshComponent,
+    SettingsDialogComponent,
+    EdgeSwipeDirective,
   ],
   imports: [
     BrowserModule,
@@ -115,6 +124,7 @@ import {TorrentOptionsDialogComponent} from './components/torrent-options-dialog
     MultiSelectModule,
     AutoCompleteModule,
     TabViewModule,
+    InputSwitchModule,
   ],
   entryComponents: [],
   providers: [

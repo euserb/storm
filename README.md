@@ -32,6 +32,12 @@ This is a fork of [relvacode/storm](https://github.com/relvacode/storm). On top 
 - **Folder suggestions** wherever a folder is entered, based on where your torrents are stored.
 - **Open magnet links from the iPhone share sheet** with a Shortcut ([how to set it up](_docs/USER_GUIDE.md#adding-from-an-iphone-with-a-shortcut)).
 - **Mobile fixes**: the download location on each card, larger touch targets, no zoom when tapping a field, and a new home-screen icon.
+- **Home-screen app mode**: a bottom tab bar, pull to refresh and swipe back when opened from the home screen ([details](_docs/USER_GUIDE.md#11a-the-home-screen-app)).
+- **Settings**: refresh interval, remembered sort and filter, default folder and Add Paused, maintenance actions.
+- **Optional HTTPS** with your own certificate, picked up again when it is renewed.
+- **Push notifications** when a download finishes (and optionally starts), plus an app icon badge with the number of active downloads. They are sent by the Storm server, which watches Deluge, so they work however a torrent was added.
+
+On iOS, a web app cannot be a share target or open magnet links directly, so the Add to Storm shortcut remains the way to send magnet links to Storm.
 
 File priorities and editing options need Deluge 2 (`DELUGE_RPC_VERSION=v2`).
 
@@ -84,6 +90,44 @@ Then you can use the following environment variables to configure Storm
 | `DELUGE_RPC_VERSION` | `v1` or `v2` depending on your Deluge version |
 | `STORM_API_KEY` | Enable authentication for the Storm API |
 | `STORM_BASE_PATH` | Set the base URL path. Defaults to `/` |
+
+Optional settings added by this fork. All of them are off by default, and Storm then serves plain HTTP as before.
+
+| Flag | Environment | Default | Description |
+| ---- | ----------- | ------- | ----------- |
+| `--tls-cert` | `TLS_CERT_FILE` | | PEM certificate chain file. Set with `--tls-key` to serve HTTPS on `LISTEN_ADDR` |
+| `--tls-key` | `TLS_KEY_FILE` | | PEM private key file |
+| `--data-dir` | `STORM_DATA_DIR` | | Directory for push subscriptions and generated VAPID keys. Push notifications are off without it (unless VAPID keys are set) |
+| `--vapid-public-key` | `VAPID_PUBLIC_KEY` | generated | VAPID public key (base64url). Set together with the private key |
+| `--vapid-private-key` | `VAPID_PRIVATE_KEY` | generated | VAPID private key (base64url) |
+| `--vapid-subject` | `VAPID_SUBJECT` | `https://github.com/relvacode/storm` | Contact URL or `mailto:` address sent to push services |
+| `--shortcut-link` | `STORM_SHORTCUT_LINK` | | Shared iCloud link (`https://www.icloud.com/shortcuts/<id>`) of the Add to Storm shortcut, offered in Settings on iPhone and iPad |
+
+HTTPS and notifications, with a certificate and a volume for the data directory:
+
+```yaml
+services:
+  storm:
+    build:
+      context: path/to/storm
+    environment:
+      - DELUGE_RPC_HOSTNAME=deluge
+      - DELUGE_RPC_USERNAME=username
+      - DELUGE_RPC_PASSWORD=password
+      - DELUGE_RPC_VERSION=v2
+      - TLS_CERT_FILE=/certs/fullchain.pem
+      - TLS_KEY_FILE=/certs/privkey.pem
+      - STORM_DATA_DIR=/data
+    volumes:
+      - /path/to/certs:/certs:ro
+      - storm-data:/data
+    ports:
+      - 8221:8221
+volumes:
+  storm-data:
+```
+
+Open Storm with the host name the certificate is issued for, for example `https://storm.example.com:8221`. Notifications on iPhone need iOS 16.4 or later and Storm added to the home screen; see the [user guide](_docs/USER_GUIDE.md#11c-notifications-and-the-app-icon-badge).
 
 ##### Security
 

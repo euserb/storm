@@ -5,6 +5,7 @@ import {catchError, finalize} from 'rxjs/operators';
 import {throwError} from 'rxjs';
 import {Message} from 'primeng/api';
 import {LocationSuggestionsService} from '../../location-suggestions.service';
+import {PreferencesService} from '../../preferences.service';
 
 export class AddTorrentDialogComponentDirective<T> {
   public static DefaultIcon = 'far fa-plus-square';
@@ -24,10 +25,16 @@ export class AddTorrentDialogComponentDirective<T> {
     this.locations = injector.get(LocationSuggestionsService) as LocationSuggestionsService;
     this.ref = injector.get(DynamicDialogRef) as DynamicDialogRef;
     this.data = (injector.get(DynamicDialogConfig) as DynamicDialogConfig).data || {};
+    // Start from the defaults chosen in Settings; changes here only apply to this torrent
+    const defaults = (injector.get(PreferencesService) as PreferencesService).value.addDefaults;
     this.config = {
       MaxDownloadSpeed: -1,
       MaxUploadSpeed: -1,
+      AddPaused: defaults.addPaused,
     };
+    if (defaults.downloadLocation) {
+      this.config.DownloadLocation = defaults.downloadLocation;
+    }
   }
 
   public close(): void {

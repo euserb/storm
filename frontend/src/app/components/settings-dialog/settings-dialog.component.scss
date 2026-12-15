@@ -1,0 +1,67 @@
+.t-settings {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+section {
+  margin-bottom: 1.6rem;
+}
+
+h3 {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .6;
+  margin: 0 0 .4rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--surface-d);
+}
+
+.t-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  gap: 1rem;
+}
+
+.t-value {
+  opacity: .6;
+  text-align: right;
+  word-break: break-word;
+}
+
+.t-error {
+  color: #d45e6a;
+  opacity: 1;
+}
+
+.t-field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  margin: .4rem 0 .8rem;
+}
+
+.t-note {
+  display: block;
+  opacity: .5;
+  margin: .2rem 0 .6rem;
+  line-height: 1.35;
+}
+
+.t-address input {
+  min-width: 0;
+}
+
+button.t-wide {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: .6rem;
+  justify-content: center;
+}
+
+:host ::ng-deep .p-dropdown {
+  min-width: 9rem;
+}

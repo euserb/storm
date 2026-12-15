@@ -61,6 +61,18 @@ export class LocationSuggestionsService {
   }
 
   /**
+   * Forgets the recently entered folders on this device. Folders used by torrents are still suggested.
+   */
+  public clearRecent(): void {
+    this.recent = [];
+    try {
+      localStorage.removeItem(RECENT_STORAGE_KEY);
+    } catch {
+      // nothing stored
+    }
+  }
+
+  /**
    * Returns the folders matching a query.
    * Folders used by the most torrents come first, then recently entered folders.
    * Folders whose last part starts with the query are listed before other matches.

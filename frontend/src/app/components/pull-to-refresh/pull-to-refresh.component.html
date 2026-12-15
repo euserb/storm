@@ -1,0 +1,6 @@
+<div class="t-pull" *ngIf="enabled && visible"
+     [style.transform]="'translateY(' + (refreshing ? 64 : distance) + 'px)'"
+     [style.opacity]="refreshing ? 1 : progress">
+  <i class="fas fa-sync-alt" [class.fa-spin]="refreshing"
+     [style.transform]="refreshing ? null : 'rotate(' + progress * 270 + 'deg)'"></i>
+</div>

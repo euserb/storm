@@ -1,6 +1,21 @@
+<!-- Sort and state filter controls, used in the toolbar overlay and in the tab bar's Sort panel -->
+<ng-template #sortFilterControls>
+  <div class="t-sort-option">
+    <p-dropdown class="t-filter-input" [options]="sortOptions" appendTo="body"
+                [ngModel]="sortByField" (ngModelChange)="onSortField($event)" placeholder="Sort"></p-dropdown>
+    <button pButton pRipple (click)="onSortReverse()" type="button" class="t-sort-button"
+            [icon]="sortReverse ? 'fas fa-sort-amount-up' : 'fas fa-sort-amount-down-alt'"
+            [pTooltip]="sortReverse ? 'Sort descending': 'Sort ascending'"
+    ></button>
+  </div>
+
+  <p-dropdown class="t-filter-input" [options]="filterStatesOptions" appendTo="body"
+              [ngModel]="stateFilter" (onChange)="onStateFilter($event.value)" placeholder="State"></p-dropdown>
+</ng-template>
+
 <div class="p-menubar p-d-flex p-flex-row p-align-center p-justify-between p-flex-nowrap">
 
-  <t-breakpoint-overlay icon="fas fa-bars" styleClass="t-button-overlay">
+  <t-breakpoint-overlay *ngIf="!platform.standalone" icon="fas fa-bars" styleClass="t-button-overlay">
     <button pButton pRipple (click)="menu.toggle($event)" icon="fas fa-plus" class="t-button-alt"
             pTooltip="Add Torrent"></button>
     <t-add-torrent-menu #menu></t-add-torrent-menu>
@@ -23,19 +38,14 @@
 
   <t-torrent-search (search)="searchText = $event"></t-torrent-search>
 
-  <t-breakpoint-overlay icon="fas fa-filter" [contentActivated]="(get$ | async) !== null" styleClass="t-filter-overlay">
-    <div class="t-sort-option">
-      <p-dropdown class="t-filter-input" [options]="sortOptions" appendTo="body"
-                  [(ngModel)]="sortByField" placeholder="Sort"></p-dropdown>
-      <button pButton pRipple (click)="sortReverse = !sortReverse" type="button" class="t-sort-button"
-              [icon]="sortReverse ? 'fas fa-sort-amount-up' : 'fas fa-sort-amount-down-alt'"
-              [pTooltip]="sortReverse ? 'Sort descending': 'Sort ascending'"
-      ></button>
-    </div>
+  <ng-container *ngIf="!platform.standalone">
+    <t-breakpoint-overlay icon="fas fa-filter" [contentActivated]="stateFilter !== null" styleClass="t-filter-overlay">
+      <ng-container [ngTemplateOutlet]="sortFilterControls"></ng-container>
+    </t-breakpoint-overlay>
 
-    <p-dropdown class="t-filter-input" [options]="filterStatesOptions" appendTo="body"
-                (onChange)="get$.next($event.value)" placeholder="State"></p-dropdown>
-  </t-breakpoint-overlay>
+    <button pButton pRipple type="button" icon="fas fa-cog" class="t-settings-button"
+            pTooltip="Settings" (click)="onOpenSettings()"></button>
+  </ng-container>
 </div>
 
 
@@ -52,8 +62,10 @@
   </div>
 </ng-template>
 
+<t-pull-to-refresh [refreshing]="pullRefreshing" (refresh)="onPullRefresh()"></t-pull-to-refresh>
+
 <ng-container *ngIf="torrents | torrentSearch: searchText as result; else displayNotLoaded">
-  <div class="layout-content">
+  <div class="layout-content" [class.t-has-tab-bar]="platform.standalone">
     <div class="p-grid">
       <div class="p-col-12"
            *ngFor="let item of result | orderBy: sortByField : sortReverse ; trackBy: trackBy">
@@ -66,9 +78,30 @@
 </ng-container>
 
 
-<div class="t-bottom-bar">
+<div class="t-bottom-bar" [class.t-above-tab-bar]="platform.standalone">
   <t-session-status [sessionStatus]="sessionStatus" [diskSpace]="diskSpace"></t-session-status>
 </div>
 
-<t-connectivity-status [connected]="connected"></t-connectivity-status>
+<ng-container *ngIf="platform.standalone">
+  <t-add-torrent-menu #tabMenu></t-add-torrent-menu>
+  <t-delete-torrent-overlay #tabRemove [torrents]="hashesInView"></t-delete-torrent-overlay>
+  <p-overlayPanel #sortPanel appendTo="body" styleClass="t-filter-overlay t-sort-panel">
+    <ng-template pTemplate>
+      <div class="p-d-flex p-flex-column t-filter-overlay">
+        <ng-container [ngTemplateOutlet]="sortFilterControls"></ng-container>
+      </div>
+    </ng-template>
+  </p-overlayPanel>
 
+  <t-tab-bar class="t-tab-bar-host"
+             [empty]="empty"
+             [allPaused]="stateInView === 'Paused'"
+             [filterActive]="stateFilter !== null"
+             (add)="tabMenu.toggle($event)"
+             (toggleState)="onToggleInView(stateInView === 'Paused' ? 'resume' : 'pause', torrents)"
+             (remove)="tabRemove.toggle($event)"
+             (sort)="sortPanel.toggle($event)"
+             (settings)="onOpenSettings()"></t-tab-bar>
+</ng-container>
+
+<t-connectivity-status [connected]="connected"></t-connectivity-status>
