@@ -59,6 +59,12 @@ $touch: 44px;
     min-height: $touch;
     padding: .3rem .4rem;
     font-size: .8rem;
+
+    // The pButton directive does not add the spacing for an icon above the label
+    ::ng-deep .p-button-icon-top {
+      margin: 0 0 .3rem;
+      font-size: 1.1rem;
+    }
   }
 }
 

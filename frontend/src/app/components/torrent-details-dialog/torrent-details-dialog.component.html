@@ -18,10 +18,10 @@
   </div>
 
   <div class="t-actions">
-    <button pButton pRipple type="button" class="p-button-text" iconPos="top"
+    <button pButton pRipple type="button" class="p-button-text p-button-vertical" iconPos="top"
             [icon]="paused ? 'fas fa-play' : 'fas fa-pause'" [label]="paused ? 'Resume' : 'Pause'"
             (click)="onChangeState()"></button>
-    <button pButton pRipple type="button" class="p-button-text p-button-danger" iconPos="top"
+    <button pButton pRipple type="button" class="p-button-text p-button-danger p-button-vertical" iconPos="top"
             icon="far fa-trash-alt" label="Remove" (click)="remove.toggle($event)"></button>
   </div>
   <t-delete-torrent-overlay #remove [torrents]="[id]" (removed)="onRemoved()"></t-delete-torrent-overlay>
@@ -51,11 +51,11 @@
         </div>
         <div class="t-fact">
           <span class="t-key"><i class="fas fa-seedling"></i>Seeds</span>
-          <span class="t-value">{{torrent.NumSeeds}} connected ({{torrent.TotalSeeds}} total)</span>
+          <span class="t-value">{{torrent.NumSeeds}} connected<ng-container *ngIf="torrent.TotalSeeds >= 0"> ({{torrent.TotalSeeds}} total)</ng-container></span>
         </div>
         <div class="t-fact">
           <span class="t-key"><i class="fas fa-users"></i>Peers</span>
-          <span class="t-value">{{torrent.NumPeers}} connected ({{torrent.TotalPeers}} total)</span>
+          <span class="t-value">{{torrent.NumPeers}} connected<ng-container *ngIf="torrent.TotalPeers >= 0"> ({{torrent.TotalPeers}} total)</ng-container></span>
         </div>
         <div class="t-fact">
           <span class="t-key"><i class="fas fa-copy"></i>Availability</span>
