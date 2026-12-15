@@ -181,6 +181,8 @@ All paths are paths on the **Deluge** machine or container, not on your device. 
 
 ### Folder suggestions
 
+<p align="center"><img src="details-options-folders.jpg" alt="Folder suggestions in the Options tab" width="300"/></p>
+
 Wherever Storm asks for a folder (adding a torrent, or [moving](#8-moving-a-torrents-data) one), it suggests folders you already use:
 
 - every folder your current torrents are stored in, with the most used first
@@ -222,7 +224,7 @@ Search and the state filter can be combined. The toolbar's pause and remove butt
 
 ## 5. The torrent card
 
-![Torrent cards on a phone](example-torrent-view.jpg)
+<p align="center"><img src="torrent-card.jpg" alt="A torrent card on a phone" width="300"/></p>
 
 Each card shows:
 
@@ -272,6 +274,8 @@ Labels are always lower case. You can find all torrents with a label by typing i
 ## 7. Choosing which files to download
 
 *Requires Deluge 2.*
+
+<p align="center"><img src="details-files.jpg" alt="File list with priorities" width="300"/></p>
 
 Tap the **Files** (list) button on a card. The dialog lists every file in the torrent, sorted by path. Each row shows:
 
@@ -359,6 +363,8 @@ Tap a torrent card (anywhere except its buttons and label) to open its details. 
 
 At the top are the name, state, label (tap it to change it) and progress, then two actions: **Pause / Resume** and **Remove** (with or without data, as in [section 9](#9-pausing-resuming-and-removing)).
 
+<p align="center"><img src="details-overview.jpg" alt="Torrent details, Overview tab" width="300"/></p>
+
 Below them are tabs. On a phone, swipe the tab names sideways to see them all:
 
 - **Overview**: speeds, time left, ratio, seeds and peers (connected and total), availability, pieces, active and seeding time, when it was added and completed, location and hash.
@@ -366,6 +372,8 @@ Below them are tabs. On a phone, swipe the tab names sideways to see them all:
 - **Files**: the same file list and priorities as the **Files** button ([section 7](#7-choosing-which-files-to-download)).
 - **Tracker**: tracker host, its last status message, time to the next announce, and whether the torrent is private. **Reannounce now** asks the trackers for new peers straight away, which helps when a torrent is stuck with no peers.
 - **Peers**: every connected peer with its country flag, client, address, speeds and how much of the torrent it has. Seeds are marked *seed*. Fastest peers are listed first.
+
+<p align="center"><img src="details-tracker.jpg" alt="Tracker tab with Reannounce now" width="300"/></p>
 
 ### Changing options after adding
 
