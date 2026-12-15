@@ -8,3 +8,7 @@ frontend/dist
 
 # Kiro specs and settings (local only)
 .kiro/
+
+# Files created by macOS and network shares
+.DS_Store
+.smbdelete*
