@@ -28,10 +28,6 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
   return out;
 }
 
-function toPromise<T>(o: { toPromise(): Promise<T> }): Promise<T> {
-  return o.toPromise();
-}
-
 /**
  * Registers the service worker and manages this device's push subscription.
  */
@@ -103,7 +99,7 @@ export class PushService {
       sub = null;
     }
 
-    const status: PushStatus = await toPromise(this.api.pushStatus(sub ? sub.endpoint : undefined));
+    const status: PushStatus = await this.api.pushStatus(sub ? sub.endpoint : undefined).toPromise();
     if (!status.Available) {
       state.reason = 'server';
       return state;
@@ -124,7 +120,7 @@ export class PushService {
       throw new PushPermissionDenied();
     }
 
-    const status = await toPromise(this.api.pushStatus());
+    const status = await this.api.pushStatus().toPromise();
     if (!status.Available) {
       throw new ApiException(501, 'Push notifications are not configured on this server.');
     }
@@ -140,11 +136,11 @@ export class PushService {
 
     const json = sub.toJSON();
     try {
-      await toPromise(this.api.pushSubscribe({
+      await this.api.pushSubscribe({
         Endpoint: json.endpoint || sub.endpoint,
         Keys: {P256dh: json.keys?.p256dh || '', Auth: json.keys?.auth || ''},
         NotifyOnStart: notifyOnStart,
-      }));
+      }).toPromise();
     } catch (err) {
       await sub.unsubscribe().catch(() => null);
       throw err;
@@ -158,7 +154,7 @@ export class PushService {
     }
     const endpoint = sub.endpoint;
     await sub.unsubscribe().catch(() => null);
-    await toPromise(this.api.pushUnsubscribe(endpoint));
+    await this.api.pushUnsubscribe(endpoint).toPromise();
   }
 
   async setNotifyOnStart(on: boolean): Promise<void> {
@@ -166,7 +162,7 @@ export class PushService {
     if (!sub) {
       throw new ApiException(400, 'This device has no push subscription.');
     }
-    await toPromise(this.api.pushSetNotifyOnStart(sub.endpoint, on));
+    await this.api.pushSetNotifyOnStart(sub.endpoint, on).toPromise();
   }
 
   async test(): Promise<void> {
@@ -174,7 +170,7 @@ export class PushService {
     if (!sub) {
       throw new ApiException(400, 'This device has no push subscription.');
     }
-    await toPromise(this.api.pushTest(sub.endpoint));
+    await this.api.pushTest(sub.endpoint).toPromise();
   }
 
   /** Deletes cached app files so the next load fetches everything from the server. */
