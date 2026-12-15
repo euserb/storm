@@ -99,7 +99,7 @@ Storm uses Deluge's **Label** plugin. If the plugin is off, Storm shows "The Del
 
 ## 2. The main screen
 
-![Torrent list on desktop](example-torrent-view-desktop.png)
+<p align="center"><img src="example-torrent-view-desktop.png" alt="Torrent list on desktop" width="720"/></p>
 
 From top to bottom:
 
@@ -115,7 +115,9 @@ If Storm loses its connection to the server, a **not connected** banner appears.
 
 ## 3. Adding torrents
 
-![Add torrent menu](example-add-torrent-menu.jpg)
+<p align="center">
+  <img src="example-add-torrent-menu.jpg" alt="Add torrent menu" height="420"/>
+</p>
 
 Click the **+** button in the toolbar and choose one of:
 
@@ -181,7 +183,9 @@ All paths are paths on the **Deluge** machine or container, not on your device. 
 
 ### Folder suggestions
 
-<p align="center"><img src="details-options-folders.jpg" alt="Folder suggestions in the Options tab" width="300"/></p>
+<p align="center">
+  <img src="details-options-folders.jpg" alt="Folder suggestions in the Options tab" height="420"/>
+</p>
 
 Wherever Storm asks for a folder (adding a torrent, or [moving](#8-moving-a-torrents-data) one), it suggests folders you already use:
 
@@ -196,7 +200,9 @@ Recent folders are saved in the browser, so each device and browser has its own 
 
 ## 4. Finding torrents: search, sort and filter
 
-![Filter by state](example-filter-state.jpg)
+<p align="center">
+  <img src="example-filter-state.jpg" alt="Filter by state" height="420"/>
+</p>
 
 ### Search
 
@@ -224,7 +230,9 @@ Search and the state filter can be combined. The toolbar's pause and remove butt
 
 ## 5. The torrent card
 
-<p align="center"><img src="torrent-card.jpg" alt="A torrent card on a phone" width="300"/></p>
+<p align="center">
+  <img src="torrent-card.jpg" alt="A torrent card on a phone" height="420"/>
+</p>
 
 Each card shows:
 
@@ -275,7 +283,9 @@ Labels are always lower case. You can find all torrents with a label by typing i
 
 *Requires Deluge 2.*
 
-<p align="center"><img src="details-files.jpg" alt="File list with priorities" width="300"/></p>
+<p align="center">
+  <img src="details-files.jpg" alt="File list with priorities" height="420"/>
+</p>
 
 Tap the **Files** (list) button on a card. The dialog lists every file in the torrent, sorted by path. Each row shows:
 
@@ -363,7 +373,10 @@ Tap a torrent card (anywhere except its buttons and label) to open its details. 
 
 At the top are the name, state, label (tap it to change it) and progress, then two actions: **Pause / Resume** and **Remove** (with or without data, as in [section 9](#9-pausing-resuming-and-removing)).
 
-<p align="center"><img src="details-overview.jpg" alt="Torrent details, Overview tab" width="300"/></p>
+<p align="center">
+  <img src="details-overview.jpg" alt="Torrent details, Overview tab" height="420"/>
+  <img src="details-tracker.jpg" alt="Tracker tab with Reannounce now" height="420"/>
+</p>
 
 Below them are tabs. On a phone, swipe the tab names sideways to see them all:
 
@@ -372,8 +385,6 @@ Below them are tabs. On a phone, swipe the tab names sideways to see them all:
 - **Files**: the same file list and priorities as the **Files** button ([section 7](#7-choosing-which-files-to-download)).
 - **Tracker**: tracker host, its last status message, time to the next announce, and whether the torrent is private. **Reannounce now** asks the trackers for new peers straight away, which helps when a torrent is stuck with no peers.
 - **Peers**: every connected peer with its country flag, client, address, speeds and how much of the torrent it has. Seeds are marked *seed*. Fastest peers are listed first.
-
-<p align="center"><img src="details-tracker.jpg" alt="Tracker tab with Reannounce now" width="300"/></p>
 
 ### Changing options after adding
 

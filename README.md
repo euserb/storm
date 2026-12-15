@@ -13,29 +13,52 @@
 &nbsp;
 
 <p float="left" align="middle">
-<img src="_docs/example-torrent-view.jpg" height="450"/>
-<img src="_docs/example-add-torrent-menu.jpg" height="450"/>
-<img src="_docs/example-filter-state.jpg" height="450"/>
+<img src="_docs/torrent-card.jpg" height="450"/>
+<img src="_docs/details-overview.jpg" height="450"/>
+<img src="_docs/details-files.jpg" height="450"/>
+<img src="_docs/details-options-folders.jpg" height="450"/>
 </p>
 
 See the [User Guide](_docs/USER_GUIDE.md) for a walkthrough of every feature.
 
-> This is a fork of [relvacode/storm](https://github.com/relvacode/storm). It adds moving torrents, per-file priorities, a torrent details view with editable options, folder suggestions and an iOS share-sheet shortcut.
->
-> Storm is MIT licensed (see `LICENSE`). The bundled copy of [go-libdeluge](https://github.com/gdm85/go-libdeluge) in `third_party/go-libdeluge` is GPL-2.0-or-later (see its `LICENSE` and `PATCHES.md`). Storm upstream already depends on this library, so binaries and Docker images are distributed under the GPL terms; the source is this repository.
+#### What this fork adds
+
+This is a fork of [relvacode/storm](https://github.com/relvacode/storm). On top of upstream it adds:
+
+- **Move** a torrent's data to another folder after it was added (Deluge moves the files).
+- **File priorities** per file or for many files at once, with the Deluge 2 options Skip, Low, Normal and High.
+- **Torrent details** (tap a card): Overview, Options, Files, Tracker and Peers tabs, plus Reannounce.
+- **Edit options after adding**: speed limits, connections, ratio limits, move-on-complete and download location.
+- **Folder suggestions** wherever a folder is entered, based on where your torrents are stored.
+- **Open magnet links from the iPhone share sheet** with a Shortcut ([how to set it up](_docs/USER_GUIDE.md#adding-from-an-iphone-with-a-shortcut)).
+- **Mobile fixes**: the download location on each card, larger touch targets, no zoom when tapping a field, and a new home-screen icon.
+
+File priorities and editing options need Deluge 2 (`DELUGE_RPC_VERSION=v2`).
+
+#### License
+
+Storm is MIT licensed (see `LICENSE`). The bundled copy of [go-libdeluge](https://github.com/gdm85/go-libdeluge) in `third_party/go-libdeluge` is GPL-2.0-or-later (see its `LICENSE` and `PATCHES.md`). Storm upstream already depends on this library, so binaries and Docker images are distributed under the GPL terms; the source is this repository.
 
 #### Usage
 
-```
-docker run --name storm \
-  --network deluge \
-  -p 8221:8221 \
-  -e DELUGE_RPC_HOSTNAME=deluge \
-  -e DELUGE_RPC_USERNAME=username \
-  -e DELUGE_RPC_PASSWORD=password \
-  ghcr.io/relvacode/storm
+The `ghcr.io/relvacode/storm` image is upstream Storm and does not include this fork's features. Build the image from this repository instead, for example with Docker Compose:
+
+```yaml
+services:
+  storm:
+    build:
+      context: path/to/storm
+    image: storm:local
+    environment:
+      - DELUGE_RPC_HOSTNAME=deluge
+      - DELUGE_RPC_USERNAME=username
+      - DELUGE_RPC_PASSWORD=password
+      - DELUGE_RPC_VERSION=v2
+    ports:
+      - 8221:8221
 ```
 
+After pulling new changes, rebuild with `docker compose up -d --build storm`.
 
 The recommended way to run Storm is with a Docker image. 
 
