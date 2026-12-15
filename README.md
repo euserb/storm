@@ -95,8 +95,9 @@ Optional settings added by this fork. All of them are off by default, and Storm 
 
 | Flag | Environment | Default | Description |
 | ---- | ----------- | ------- | ----------- |
-| `--tls-cert` | `TLS_CERT_FILE` | | PEM certificate chain file. Set with `--tls-key` to serve HTTPS on `LISTEN_ADDR` |
+| `--tls-cert` | `TLS_CERT_FILE` | | PEM certificate chain file. Set with `--tls-key` to also serve HTTPS |
 | `--tls-key` | `TLS_KEY_FILE` | | PEM private key file |
+| `--tls-listen` | `TLS_LISTEN_ADDR` | `:443` | Address for HTTPS. Plain HTTP keeps running on `LISTEN_ADDR`; set `LISTEN_ADDR` to an empty value to turn it off |
 | `--data-dir` | `STORM_DATA_DIR` | | Directory for push subscriptions and generated VAPID keys. Push notifications are off without it (unless VAPID keys are set) |
 | `--vapid-public-key` | `VAPID_PUBLIC_KEY` | generated | VAPID public key (base64url). Set together with the private key |
 | `--vapid-private-key` | `VAPID_PRIVATE_KEY` | generated | VAPID private key (base64url) |
@@ -122,12 +123,13 @@ services:
       - /path/to/certs:/certs:ro
       - storm-data:/data
     ports:
-      - 8221:8221
+      - 8221:8221 # plain HTTP, as before
+      - 443:443   # HTTPS
 volumes:
   storm-data:
 ```
 
-Open Storm with the host name the certificate is issued for, for example `https://storm.example.com:8221`. Notifications on iPhone need iOS 16.4 or later and Storm added to the home screen; see the [user guide](_docs/USER_GUIDE.md#11c-notifications-and-the-app-icon-badge).
+HTTPS is optional and runs next to plain HTTP. Open Storm over HTTPS with the host name the certificate is issued for, for example `https://storm.example.com` (port 443 needs no port in the address). Notifications on iPhone need iOS 16.4 or later and Storm added to the home screen; see the [user guide](_docs/USER_GUIDE.md#11c-notifications-and-the-app-icon-badge).
 
 ##### Security
 

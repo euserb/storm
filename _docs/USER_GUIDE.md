@@ -75,8 +75,9 @@ Open `http://<host>:8221` in a browser.
 | `LISTEN_ADDR` | `:8221` | Address and port Storm listens on |
 | `POOL_MAX_CONNECTIONS` | `5` | Maximum connections from Storm to Deluge |
 | `POOL_IDLE_TIME` | `30s` | Close unused Deluge connections after this time |
-| `TLS_CERT_FILE` | (off) | PEM certificate chain. With `TLS_KEY_FILE`, Storm serves HTTPS. See [HTTPS](#https) |
+| `TLS_CERT_FILE` | (off) | PEM certificate chain. With `TLS_KEY_FILE`, Storm also serves HTTPS. See [HTTPS](#https) |
 | `TLS_KEY_FILE` | (off) | PEM private key for `TLS_CERT_FILE` |
+| `TLS_LISTEN_ADDR` | `:443` | Address and port for HTTPS. Plain HTTP stays on `LISTEN_ADDR` |
 | `STORM_DATA_DIR` | (off) | Folder for push subscriptions and generated push keys. Needed for [notifications](#11c-notifications-and-the-app-icon-badge) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | (generated) | Your own push keys instead of generated ones. Set both or neither |
 | `VAPID_SUBJECT` | `https://github.com/relvacode/storm` | Contact URL or `mailto:` address sent to push services |
@@ -84,7 +85,7 @@ Open `http://<host>:8221` in a browser.
 
 ### HTTPS
 
-Notifications, the app icon badge and opening without a connection only work when Storm is reached over HTTPS. Storm can serve HTTPS itself with a certificate you already have (for example from Let's Encrypt); plain HTTP stays the default.
+Notifications, the app icon badge and opening without a connection only work when Storm is reached over HTTPS. HTTPS is optional. With a certificate you already have (for example from Let's Encrypt), Storm serves HTTPS on port 443 in addition to plain HTTP on port 8221, so both addresses keep working.
 
 ```yaml
 services:
@@ -97,13 +98,18 @@ services:
     volumes:
       - /path/to/certs:/certs:ro
       - storm-data:/data
+    ports:
+      - 8221:8221 # plain HTTP
+      - 443:443   # HTTPS
 volumes:
   storm-data:
 ```
 
 - The certificate file may contain the full chain, including intermediate certificates.
-- The certificate must be valid for the name you open Storm with, so open it by that name (for example `https://storm.example.com:8221`), not by IP address.
+- The certificate must be valid for the name you open Storm with, so open it by that name (for example `https://storm.example.com`), not by IP address. On port 443 the address needs no port number.
 - When the certificate is renewed, Storm picks up the new files within about a minute, without a restart.
+- To use another port, set `TLS_LISTEN_ADDR`, for example `:8443`, and add it to the address (`https://storm.example.com:8443`).
+- To serve HTTPS only, set `LISTEN_ADDR` to an empty value.
 - A reverse proxy that terminates HTTPS in front of Storm works too; then leave `TLS_CERT_FILE` and `TLS_KEY_FILE` unset.
 
 ### Deluge version differences

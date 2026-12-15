@@ -65,6 +65,7 @@ type ServerOptions struct {
 	ApiKey          string `long:"api-key" env:"STORM_API_KEY" description:"Set the password required to access the API (enables authentication)"`
 	DevelopmentMode bool   `long:"dev-mode" env:"DEV_MODE" description:"Run in development mode"`
 
+	TLSListen   string `long:"tls-listen" default:":443" env:"TLS_LISTEN_ADDR" description:"The address for the HTTPS server, used when a TLS certificate is set. Plain HTTP stays on --listen"`
 	TLSCertFile string `long:"tls-cert" env:"TLS_CERT_FILE" description:"PEM certificate chain file. Serve HTTPS when set together with --tls-key"`
 	TLSKeyFile  string `long:"tls-key" env:"TLS_KEY_FILE" description:"PEM private key file for --tls-cert"`
 
@@ -160,51 +161,78 @@ func (options *ServerOptions) Logger() (*zap.Logger, error) {
 	return cfg.Build()
 }
 
+// RunHandler serves plain HTTP on --listen and, when a certificate is configured, HTTPS on --tls-listen.
+// Both run at the same time; setting --listen to an empty value turns plain HTTP off.
 func (options *ServerOptions) RunHandler(ctx context.Context, log *zap.Logger, handler http.Handler) error {
-	var (
-		errors = make(chan error, 1)
-		server = &http.Server{
-			Addr:    options.Listen,
-			Handler: handler,
-		}
-	)
+	type listener struct {
+		server *http.Server
+		tls    bool
+	}
+	var listeners []listener
 
-	scheme := "HTTP"
+	if options.Listen != "" {
+		listeners = append(listeners, listener{server: &http.Server{Addr: options.Listen, Handler: handler}})
+	}
+
 	if options.TLSEnabled() {
 		reloader, err := storm.NewCertReloader(options.TLSCertFile, options.TLSKeyFile, log)
 		if err != nil {
 			return err
 		}
-		server.TLSConfig = &tls.Config{
-			MinVersion:     tls.VersionTLS12,
-			GetCertificate: reloader.GetCertificate,
-		}
-		scheme = "HTTPS"
+		listeners = append(listeners, listener{
+			server: &http.Server{
+				Addr:    options.TLSListen,
+				Handler: handler,
+				TLSConfig: &tls.Config{
+					MinVersion:     tls.VersionTLS12,
+					GetCertificate: reloader.GetCertificate,
+				},
+			},
+			tls: true,
+		})
 	}
 
-	go func() {
-		if options.TLSEnabled() {
-			errors <- server.ListenAndServeTLS("", "")
-			return
+	if len(listeners) == 0 {
+		return fmt.Errorf("nothing to serve: --listen (LISTEN_ADDR) is empty and no TLS certificate is configured")
+	}
+
+	errors := make(chan error, len(listeners))
+	for _, l := range listeners {
+		go func(l listener) {
+			var err error
+			if l.tls {
+				err = l.server.ListenAndServeTLS("", "")
+			} else {
+				err = l.server.ListenAndServe()
+			}
+			errors <- fmt.Errorf("%s: %w", l.server.Addr, err)
+		}(l)
+
+		scheme := "HTTP"
+		if l.tls {
+			scheme = "HTTPS"
 		}
-		errors <- server.ListenAndServe()
-	}()
+		log.Info(fmt.Sprintf("Ready to serve %s connections on %s%s", scheme, l.server.Addr, *options.BasePath))
+	}
 
-	log.Info(fmt.Sprintf("Ready to serve %s connections on %s%s", scheme, options.Listen, *options.BasePath))
-
-	defer close(errors)
+	shutdown := func() {
+		timeout, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		for _, l := range listeners {
+			_ = l.server.Shutdown(timeout)
+		}
+	}
 
 	select {
 	case <-ctx.Done():
 		log.Error("Interrupt signal received. Gracefully shutting down...")
-		timeout, cancel := context.WithTimeout(context.Background(), time.Minute)
-		_ = server.Shutdown(timeout)
-		cancel()
+		shutdown()
+		return nil
 	case err := <-errors:
+		// One listener failed (for example the port is taken): stop the others too
+		shutdown()
 		return err
 	}
-
-	return <-errors
 }
 
 type DelugeOptions struct {
