@@ -164,7 +164,7 @@ Click the **+** button in the toolbar and choose one of:
 - **URL**: paste a link to a `.torrent` file. Deluge downloads the file itself, so the link must be reachable from the Deluge server.
 - **File**: upload a `.torrent` file from your device.
 
-Click **Add**. If Deluge refuses the torrent (for example, because it's already in the list), the error is shown in the dialog.
+The add dialog fills the screen on a phone. **Download Location** and **Add Paused** are shown straight away; the other options are under **More options**. The **Add** button stays at the bottom of the screen, so you never need to scroll to it, and **Cancel** is at the top left. If Deluge refuses the torrent (for example, because it's already in the list), the error is shown above the Add button.
 
 ### Shortcut: paste into the search box
 
@@ -172,7 +172,7 @@ Paste a magnet link or an `http(s)://` link into the search box. The button on t
 
 ### Adding from an iPhone with a Shortcut
 
-Safari on the iPhone can't open magnet links in Storm when you tap them. A Shortcut adds **Add to Storm** to the share menu instead. Sharing a magnet link to it opens Storm with the Add Magnet dialog already filled in. From there it works as if you had pasted the link yourself: open **Torrent Options** if you want, then tap **Add**.
+Safari on the iPhone can't open magnet links in Storm when you tap them. A Shortcut adds **Add to Storm** to the share menu instead. Sharing a magnet link to it opens Storm with the Add Magnet dialog already filled in. From there it works as if you had pasted the link yourself: pick a folder, open **More options** if you want, then tap **Add**.
 
 #### Create the shortcut (once)
 
@@ -203,7 +203,7 @@ Notes:
 
 ### Torrent options
 
-Each add dialog has a collapsed **Torrent Options** section. Leave it closed to use Deluge's defaults.
+**Download Location** and **Add Paused** are at the top of each add dialog; their starting values can be set in [Settings](#11b-settings). Everything else is in the collapsed **More options** section. Leave it closed to use Deluge's defaults.
 
 | Option | Meaning |
 |---|---|
@@ -410,16 +410,16 @@ The pause and bin buttons in the toolbar act on **every torrent currently shown*
 
 ## 9a. Torrent details and options
 
-Tap a torrent card (anywhere except its buttons and label) to open its details. On a phone the details fill the screen; close them with **×** at the top. They refresh every 2 seconds.
+Tap a torrent card (anywhere except its buttons and label) to open its details. On a phone the details fill the screen; close them with **‹ Close** at the top left (or, in the home-screen app, by swiping right from the left edge). They refresh every 2 seconds.
 
-At the top are the name, state, label (tap it to change it) and progress, then two actions: **Pause / Resume** and **Remove** (with or without data, as in [section 9](#9-pausing-resuming-and-removing)).
+The top bar has a **Pause / Resume** button and a **⋯** menu with **Remove** and **Remove with data** (as in [section 9](#9-pausing-resuming-and-removing)). Under it are the name, state, label (tap it to change it) and progress.
 
 <p align="center">
   <img src="details-overview.jpg" alt="Torrent details, Overview tab" height="420"/>
   <img src="details-tracker.jpg" alt="Tracker tab with Reannounce now" height="420"/>
 </p>
 
-Below them are tabs. On a phone, swipe the tab names sideways to see them all:
+The tabs are in a bar at the bottom of the details:
 
 - **Overview**: speeds, time left, ratio, seeds and peers (connected and total), availability, pieces, active and seeding time, when it was added and completed, location and hash.
 - **Options**: change the torrent's settings (see below).
@@ -437,7 +437,7 @@ The **Options** tab shows the options you can choose when adding a torrent, with
 - Stop At Ratio and Stop Ratio, and Remove At Ratio to remove the torrent instead of stopping it.
 - Move Completed and Moved Completed Path.
 
-Tap **Save** to apply. Only the values you changed are sent to Deluge, and Save stays disabled until something changes. **Undo changes** puts back the saved values. *Add Paused* and *Pre-Allocate Storage* only apply when adding. Editing options requires Deluge 2.
+Tap **Save** to apply. **Save** and **Undo** stay at the bottom of the tab while you scroll. Only the values you changed are sent to Deluge, and Save stays disabled until something changes. **Undo** puts back the saved values. *Add Paused* and *Pre-Allocate Storage* only apply when adding. Editing options requires Deluge 2.
 
 ---
 

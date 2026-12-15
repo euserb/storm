@@ -87,7 +87,7 @@ export class TorrentSearchComponent {
       closable: true,
       closeOnEscape: true,
       dismissableMask: true,
-      styleClass: 't-dialog-responsive',
+      styleClass: 't-dialog-responsive t-sheet-dialog t-sheet-auto',
       data: {
         url: this.searchText
       }

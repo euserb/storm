@@ -1,0 +1,81 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.t-sheet-header {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 .5rem;
+  border-bottom: 1px solid var(--surface-d);
+  background: var(--surface-a);
+}
+
+.t-sheet-close {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  padding: 0 .5rem;
+  background: none;
+  border: none;
+  color: var(--primary-color);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.t-sheet-title {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t-sheet-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+.t-sheet-top {
+  flex-shrink: 0;
+}
+
+.t-sheet-top:empty {
+  display: none;
+}
+
+.t-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 1rem;
+}
+
+.t-sheet-footer {
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface-a);
+}
+
+.t-sheet-footer:empty {
+  display: none;
+}
+
+@media only screen and (max-width: 750px) {
+  // Full screen on phones: keep the top bar below the iOS status bar
+  .t-sheet-header {
+    padding-top: env(safe-area-inset-top);
+  }
+}

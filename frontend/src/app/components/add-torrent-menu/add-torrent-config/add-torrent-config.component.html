@@ -14,7 +14,7 @@
 <!--AddPaused?: boolean;-->
 
 <p-accordion>
-  <p-accordionTab header="Torrent Options" [selected]="false">
+  <p-accordionTab [header]="compact ? 'More options' : 'Torrent Options'" [selected]="false">
     <ng-template pTemplate="content">
       <div class="p-grid p-fluid">
         <div class="p-field p-col-12 p-md-3">
@@ -31,7 +31,7 @@
       </div>
 
       <div class="p-grid p-fluid">
-        <div class="p-field-checkbox p-col-12 p-md-3">
+        <div class="p-field-checkbox p-col-12 p-md-3" *ngIf="!compact">
           <p-checkbox inputId="o-addPaused" binary="true" [(ngModel)]="config.AddPaused">
           </p-checkbox>
           <label for="o-addPaused">Add Paused</label>
@@ -85,7 +85,7 @@
         </div>
 
       </div>
-      <div class="p-grid p-fluid">
+      <div class="p-grid p-fluid" *ngIf="!compact">
 
         <div class="p-field p-col-12">
           <label for="o-downloadLocation">Download Location</label>

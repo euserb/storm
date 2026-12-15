@@ -38,25 +38,34 @@
   margin-bottom: .2rem;
 }
 
-.t-actions {
-  margin-top: 1rem;
+// Sticks to the bottom of the sheet's scrolling body (which has 1rem padding)
+.t-save-bar {
+  position: sticky;
+  bottom: -1rem;
+  margin: 1rem -1rem -1rem;
+  padding: .6rem 1rem;
+  background: var(--surface-a);
+  border-top: 1px solid var(--surface-d);
+  z-index: 1;
+
+  ::ng-deep .p-message {
+    margin: 0 0 .6rem;
+  }
+}
+
+.t-save-buttons {
+  display: flex;
+  gap: .6rem;
+
+  button {
+    flex: 1 1 0;
+    min-height: 44px;
+    justify-content: center;
+  }
 }
 
 @media only screen and (max-width: 750px) {
   :host ::ng-deep .p-inputnumber-input {
     min-height: 44px;
-  }
-
-  .t-actions {
-    flex-direction: column-reverse !important;
-
-    button {
-      width: 100%;
-      min-height: 44px;
-
-      &:not(:first-child) {
-        margin-bottom: .6rem;
-      }
-    }
   }
 }

@@ -5,7 +5,7 @@ $touch: 44px;
   margin-bottom: .6rem;
 
   .t-name {
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     word-break: break-word;
     margin-bottom: .3rem;
@@ -44,53 +44,55 @@ $touch: 44px;
   }
 }
 
-// Action row: icon above a short label
-.t-actions {
+:host {
   display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--surface-d);
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.t-head {
+  padding: .8rem 1rem .6rem;
   border-bottom: 1px solid var(--surface-d);
-  padding: .2rem 0;
-  margin-bottom: .6rem;
-
-  button.p-button {
-    min-width: 64px;
-    min-height: $touch;
-    padding: .3rem .4rem;
-    font-size: .8rem;
-
-    // The pButton directive does not add the spacing for an icon above the label
-    ::ng-deep .p-button-icon-top {
-      margin: 0 0 .3rem;
-      font-size: 1.1rem;
-    }
-  }
 }
 
-t-delete-torrent-overlay {
-  position: absolute;
+.t-icon-button.p-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
 
-:host ::ng-deep .t-tabs {
-  .p-tabview-nav li .p-tabview-nav-link {
-    padding: .7rem .9rem;
-    white-space: nowrap;
+// Tabs pinned to the bottom of the sheet
+.t-detail-tabs {
+  display: flex;
+  border-top: 1px solid var(--surface-d);
+  background: #2a323d;
+}
+
+.t-tab {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  color: #8495ad;
+  font-family: inherit;
+  font-size: .7rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  i {
+    font-size: 1.1rem;
   }
 
-  // Swipe the tab headers sideways on phones
-  .p-tabview-nav-content {
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  .p-tabview-panels {
-    padding: .8rem 0 0;
-    background: transparent;
+  &.t-active {
+    color: var(--primary-color);
   }
 }
 

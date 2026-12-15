@@ -87,12 +87,64 @@ button.p-button {
   width: 75%;
 }
 
+// Dialogs built with <t-sheet>: the sheet handles header, scrolling and the pinned footer
+.p-dialog.t-sheet-dialog {
+  height: min(85vh, 820px);
+  max-height: 100%;
+  max-width: 900px;
+
+  .p-dialog-content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  // The torrent component placed in the dynamic dialog fills it
+  .p-dialog-content > * {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // Short forms (Add) only take the height they need on wide screens
+  &.t-sheet-auto {
+    height: auto;
+    max-height: 85vh;
+  }
+}
+
+.t-actions-menu .t-menu-danger .p-menuitem-text,
+.t-actions-menu .t-menu-danger .p-menuitem-icon {
+  color: #d45e6a !important;
+}
+
 @media only screen and (max-width: 750px) {
   .t-dialog-responsive {
     width: 100%
   }
 
-  // Dialogs that take the whole screen on phones, such as torrent details
+  .p-dialog.t-sheet-dialog {
+    width: 100% !important;
+    height: 100%;
+    max-width: none;
+    max-height: 100%;
+    margin: 0;
+    border-radius: 0;
+
+    .p-dialog-content {
+      border-radius: 0;
+    }
+
+    &.t-sheet-auto {
+      height: 100%;
+      max-height: 100%;
+    }
+  }
+
+  // Dialogs that take the whole screen on phones, such as Settings
   .p-dialog.t-dialog-fullscreen-mobile {
     width: 100% !important;
     height: 100%;

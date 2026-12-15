@@ -8,6 +8,8 @@ import {TorrentOptions} from '../../../api.service';
 })
 export class AddTorrentConfigComponent {
   @Input('config') config: TorrentOptions;
+  /** Download location and Add Paused are shown by the dialog itself; the rest goes under More options */
+  @Input() compact = false;
 
   constructor() {
   }

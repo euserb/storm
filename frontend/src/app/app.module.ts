@@ -63,6 +63,8 @@ import {TabBarComponent} from './components/tab-bar/tab-bar.component';
 import {PullToRefreshComponent} from './components/pull-to-refresh/pull-to-refresh.component';
 import {SettingsDialogComponent} from './components/settings-dialog/settings-dialog.component';
 import {EdgeSwipeDirective} from './edge-swipe.directive';
+import {SheetComponent} from './components/sheet/sheet.component';
+import {AddTorrentBasicsComponent} from './components/add-torrent-menu/add-torrent-basics/add-torrent-basics.component';
 import {TorrentOptionsDialogComponent} from './components/torrent-options-dialog/torrent-options-dialog.component';
 
 // @ts-ignore
@@ -97,6 +99,8 @@ import {TorrentOptionsDialogComponent} from './components/torrent-options-dialog
     PullToRefreshComponent,
     SettingsDialogComponent,
     EdgeSwipeDirective,
+    SheetComponent,
+    AddTorrentBasicsComponent,
   ],
   imports: [
     BrowserModule,

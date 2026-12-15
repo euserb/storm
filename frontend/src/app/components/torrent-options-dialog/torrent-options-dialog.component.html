@@ -83,11 +83,13 @@
     <small class="t-error" *ngIf="pathMissing">Choose a folder to move the data to.</small>
   </div>
 
-  <p-messages [(value)]="errorMessages"></p-messages>
-
-  <div class="p-d-flex p-flex-row p-justify-between t-actions">
-    <button pButton type="submit" label="Save" [icon]="submitIcon" [disabled]="!canSave"></button>
-    <button pButton type="button" class="t-button-alt" label="Undo changes" icon="fas fa-undo"
-            [disabled]="saving || !hasChanges" (click)="onUndo()"></button>
+  <!-- Pinned to the bottom of the scrolling area so Save is always reachable -->
+  <div class="t-save-bar">
+    <p-messages [(value)]="messages"></p-messages>
+    <div class="t-save-buttons">
+      <button pButton type="button" class="t-button-alt" label="Undo" icon="fas fa-undo"
+              [disabled]="saving || !hasChanges" (click)="onUndo()"></button>
+      <button pButton type="submit" label="Save" [icon]="submitIcon" [disabled]="!canSave"></button>
+    </div>
   </div>
 </form>

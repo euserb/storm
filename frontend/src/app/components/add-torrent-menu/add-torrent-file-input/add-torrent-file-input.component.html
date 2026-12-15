@@ -1,11 +1,23 @@
-<p-fileUpload name="torrent" customUpload="true"
-              [disabled]="submitIsDisabled"
-              (uploadHandler)="onSubmit($event)"
-              (onClear)="onResetErrors()"
-></p-fileUpload>
+<t-sheet title="Add torrent file" closeLabel="Cancel" (closed)="close()">
+  <form id="t-add-file" (ngSubmit)="onSubmit()" class="p-fluid">
+    <div class="p-field">
+      <label for="a-file">Torrent file</label>
+      <label class="t-file-pick" for="a-file">
+        <i class="far fa-file-alt"></i>
+        <span>{{file ? file.name : 'Choose a .torrent file'}}</span>
+      </label>
+      <input id="a-file" class="t-file-input" type="file" accept=".torrent,application/x-bittorrent"
+             (change)="onFileChosen($event)"/>
+    </div>
 
-<t-add-torrent-config [config]="config"></t-add-torrent-config>
+    <t-add-torrent-basics [config]="config"></t-add-torrent-basics>
+  </form>
 
-<p-messages [(value)]="errorMessages"></p-messages>
+  <t-add-torrent-config [config]="config" [compact]="true"></t-add-torrent-config>
 
-<button pButton class="p-button-danger" label="Cancel" icon="fas fa-times" (click)="close()"></button>
+  <div sheetFooter class="t-add-footer">
+    <p-messages [(value)]="errorMessages"></p-messages>
+    <button pButton type="submit" form="t-add-file" label="Add" [icon]="submitIcon"
+            [disabled]="submitIsDisabled || !file"></button>
+  </div>
+</t-sheet>

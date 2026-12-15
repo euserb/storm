@@ -1,14 +1,22 @@
-<span class="p-input-icon-left">
-    <i class="fas fa-link"></i>
-    <input type="text" pInputText placeholder="Torrent URL" [(ngModel)]="url" autofocus/>
-</span>
+<t-sheet title="Add from URL" closeLabel="Cancel" (closed)="close()">
+  <form id="t-add-url" (ngSubmit)="onSubmit()" class="p-fluid">
+    <div class="p-field">
+      <label for="a-url">Torrent file URL</label>
+      <span class="p-input-icon-left">
+        <i class="fas fa-link"></i>
+        <input id="a-url" name="url" type="url" pInputText placeholder="https://..." [(ngModel)]="url"
+               autocomplete="off" autocapitalize="off" spellcheck="false"/>
+      </span>
+    </div>
 
-<t-add-torrent-config [config]="config"></t-add-torrent-config>
+    <t-add-torrent-basics [config]="config"></t-add-torrent-basics>
+  </form>
 
-<p-messages [(value)]="errorMessages"></p-messages>
+  <t-add-torrent-config [config]="config" [compact]="true"></t-add-torrent-config>
 
-<div class="p-d-flex p-flex-row p-justify-between">
-  <button pButton label="Add" [icon]="submitIcon" [disabled]="submitIsDisabled" (click)="onSubmit()"></button>
-  <button pButton class="p-button-danger" label="Cancel" icon="fas fa-times" (click)="close()"></button>
-</div>
-
+  <div sheetFooter class="t-add-footer">
+    <p-messages [(value)]="errorMessages"></p-messages>
+    <button pButton type="submit" form="t-add-url" label="Add" [icon]="submitIcon"
+            [disabled]="submitIsDisabled || !url"></button>
+  </div>
+</t-sheet>

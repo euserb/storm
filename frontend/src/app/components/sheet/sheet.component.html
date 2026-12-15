@@ -1,0 +1,21 @@
+<header class="t-sheet-header">
+  <button type="button" class="t-sheet-close" (click)="closed.emit()">
+    <i *ngIf="back" class="fas fa-chevron-left"></i>{{closeLabel}}
+  </button>
+  <div class="t-sheet-title">{{title}}</div>
+  <div class="t-sheet-actions">
+    <ng-content select="[sheetActions]"></ng-content>
+  </div>
+</header>
+
+<div class="t-sheet-top">
+  <ng-content select="[sheetTop]"></ng-content>
+</div>
+
+<div class="t-sheet-body">
+  <ng-content></ng-content>
+</div>
+
+<div class="t-sheet-footer">
+  <ng-content select="[sheetFooter]"></ng-content>
+</div>

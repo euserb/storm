@@ -1,3 +1,18 @@
 span.p-input-icon-left, input {
   width: 100%;
 }
+
+.t-add-footer {
+  padding: .6rem 1rem;
+  border-top: 1px solid var(--surface-d);
+
+  button {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  ::ng-deep .p-message {
+    margin: 0 0 .6rem;
+  }
+}

@@ -1,0 +1,35 @@
+.t-file-pick {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  padding: 0 .9rem;
+  border: 1px dashed #5f6e82;
+  border-radius: 4px;
+  color: #a6b3c3;
+  cursor: pointer;
+  word-break: break-all;
+}
+
+.t-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.t-add-footer {
+  padding: .6rem 1rem;
+  border-top: 1px solid var(--surface-d);
+
+  button {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  ::ng-deep .p-message {
+    margin: 0 0 .6rem;
+  }
+}

@@ -7,6 +7,8 @@ import {AddTorrentDialogComponentDirective} from '../add-torrent-dialog-componen
   styleUrls: ['./add-torrent-file-input.component.scss']
 })
 export class AddTorrentFileInputComponent extends AddTorrentDialogComponentDirective<null> {
+  file: File | null = null;
+
   constructor(injector: Injector) {
     super(injector);
   }
@@ -24,12 +26,17 @@ export class AddTorrentFileInputComponent extends AddTorrentDialogComponentDirec
     return btoa(binary);
   }
 
-  onResetErrors(): void {
+  onFileChosen($event: Event): void {
+    const input = $event.target as HTMLInputElement;
+    this.file = input.files && input.files.length ? input.files[0] : null;
     this.errorMessages = [];
   }
 
-  onSubmit($event: { files: Array<File> }): void {
-    const file = $event.files[0];
+  onSubmit(): void {
+    const file = this.file;
+    if (!file) {
+      return;
+    }
 
     file.arrayBuffer().then(
       buffer => {

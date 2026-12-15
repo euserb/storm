@@ -1,35 +1,34 @@
 <ng-template #infinite>∞</ng-template>
 <ng-template #none>—</ng-template>
 
-<div class="t-details" *ngIf="torrent" tEdgeSwipe (swipeClose)="onRemoved()">
-  <div class="t-head">
+<t-sheet *ngIf="torrent" title="Details" closeLabel="Close" [back]="true" (closed)="onRemoved()"
+         tEdgeSwipe (swipeClose)="onRemoved()">
+
+  <ng-container sheetActions>
+    <button pButton pRipple type="button" class="p-button-text t-icon-button"
+            [icon]="paused ? 'fas fa-play' : 'fas fa-pause'" [pTooltip]="paused ? 'Resume' : 'Pause'"
+            tooltipPosition="bottom" (click)="onChangeState()"></button>
+    <button pButton pRipple type="button" class="p-button-text t-icon-button" icon="fas fa-ellipsis-h"
+            pTooltip="More" tooltipPosition="bottom" (click)="actionsMenu.toggle($event)"></button>
+    <p-menu #actionsMenu [popup]="true" [model]="actions" appendTo="body" styleClass="t-actions-menu"></p-menu>
+  </ng-container>
+
+  <div sheetTop class="t-head">
     <div class="t-name">{{torrent.Name}}</div>
     <div class="t-sub">
       <t-torrent-state [state]="torrent.State"></t-torrent-state>
       <t-torrent-label [hash]="id" [label]="label"></t-torrent-label>
       <span class="t-stale" *ngIf="connectionLost"><i class="fas fa-exclamation-triangle"></i> not updating</span>
     </div>
-
     <div class="t-progress-line">
       <span>{{torrent.Progress | number: '1.0-1'}}%</span>
       <span>{{torrent.TotalDone | filesize}} of {{torrent.TotalSize | filesize}}</span>
     </div>
     <p-progressBar [value]="torrent.Progress | number: '1.0-2'" [showValue]="false"></p-progressBar>
+    <p-messages [(value)]="messages"></p-messages>
   </div>
 
-  <div class="t-actions">
-    <button pButton pRipple type="button" class="p-button-text p-button-vertical" iconPos="top"
-            [icon]="paused ? 'fas fa-play' : 'fas fa-pause'" [label]="paused ? 'Resume' : 'Pause'"
-            (click)="onChangeState()"></button>
-    <button pButton pRipple type="button" class="p-button-text p-button-danger p-button-vertical" iconPos="top"
-            icon="far fa-trash-alt" label="Remove" (click)="remove.toggle($event)"></button>
-  </div>
-  <t-delete-torrent-overlay #remove [torrents]="[id]" (removed)="onRemoved()"></t-delete-torrent-overlay>
-
-  <p-messages [(value)]="messages"></p-messages>
-
-  <p-tabView styleClass="t-tabs" [scrollable]="true">
-    <p-tabPanel header="Overview">
+  <div class="t-tab-content" *ngIf="loaded.has('overview')" [hidden]="tab !== 'overview'">
       <div class="t-facts">
         <div class="t-fact">
           <span class="t-key"><i class="fas fa-download"></i>Download speed</span>
@@ -92,21 +91,17 @@
           <span class="t-value t-break t-mono">{{id}}</span>
         </div>
       </div>
-    </p-tabPanel>
+  </div>
 
-    <p-tabPanel header="Options">
-      <ng-template pTemplate="content">
-        <t-torrent-options-dialog [id]="id" [currentLocation]="torrent.DownloadLocation"></t-torrent-options-dialog>
-      </ng-template>
-    </p-tabPanel>
+  <div class="t-tab-content t-tab-options" *ngIf="loaded.has('options')" [hidden]="tab !== 'options'">
+    <t-torrent-options-dialog [id]="id" [currentLocation]="torrent.DownloadLocation"></t-torrent-options-dialog>
+  </div>
 
-    <p-tabPanel header="Files">
-      <ng-template pTemplate="content">
-        <t-torrent-files-dialog [id]="id" [name]="torrent.Name" [showName]="false"></t-torrent-files-dialog>
-      </ng-template>
-    </p-tabPanel>
+  <div class="t-tab-content" *ngIf="loaded.has('files')" [hidden]="tab !== 'files'">
+    <t-torrent-files-dialog [id]="id" [name]="torrent.Name" [showName]="false"></t-torrent-files-dialog>
+  </div>
 
-    <p-tabPanel header="Tracker">
+  <div class="t-tab-content" *ngIf="loaded.has('tracker')" [hidden]="tab !== 'tracker'">
       <div class="t-facts">
         <div class="t-fact t-fact-wide">
           <span class="t-key"><i class="fas fa-server"></i>Tracker</span>
@@ -136,9 +131,9 @@
               [disabled]="reannouncing" (click)="onReannounce()"></button>
       <small class="t-hint">Asks the trackers for new peers now instead of waiting for the next announce.</small>
       <p-messages [(value)]="trackerMessages"></p-messages>
-    </p-tabPanel>
+  </div>
 
-    <p-tabPanel [header]="'Peers (' + (torrent.Peers?.length || 0) + ')'">
+  <div class="t-tab-content" *ngIf="loaded.has('peers')" [hidden]="tab !== 'peers'">
       <div *ngIf="!peers.length" class="t-empty">No connected peers.</div>
       <div class="t-peers">
         <div class="t-peer" *ngFor="let peer of peers; trackBy: trackByIp">
@@ -157,6 +152,12 @@
           </div>
         </div>
       </div>
-    </p-tabPanel>
-  </p-tabView>
-</div>
+  </div>
+
+  <nav sheetFooter class="t-detail-tabs">
+    <button type="button" *ngFor="let t of tabs" class="t-tab" [class.t-active]="tab === t.id" (click)="select(t.id)">
+      <i [class]="t.icon"></i>
+      <span>{{t.label}}<ng-container *ngIf="t.id === 'peers' && torrent.Peers?.length"> ({{torrent.Peers.length}})</ng-container></span>
+    </button>
+  </nav>
+</t-sheet>
