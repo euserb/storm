@@ -477,7 +477,6 @@ Storm can run like an app, without the browser's address bar:
 When Storm is opened from its home-screen icon (see [Add Storm to the home screen](#add-storm-to-the-home-screen)), it behaves like an app. In a browser it stays as described in the rest of this guide.
 
 - **Tab bar**: Add, Pause/Resume, Remove, Sort and Settings sit in a bar at the bottom of the screen, within reach of your thumb, instead of behind the ☰ and filter menus. Pause/Resume and Remove act on the torrents currently shown, like the toolbar buttons. Sort is highlighted while a state filter is active. The session status line sits just above the bar.
-- **Under the status bar**: the toolbar extends under the clock and battery.
 - **Pull to refresh**: at the top of the list, pull down and let go to refresh straight away.
 - **Swipe back**: in the torrent details or Settings, swipe right from the left edge of the screen to close them.
 
