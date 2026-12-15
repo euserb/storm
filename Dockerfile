@@ -16,7 +16,7 @@ WORKDIR /go/src/storm
 COPY . .
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w -X github.com/relvacode/storm.Version=${VERSION}" github.com/relvacode/storm/cmd/storm
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w -X github.com/relvacode/storm.Version=${VERSION}-$(date -u +%Y%m%d.%H%M)" github.com/relvacode/storm/cmd/storm
 
 
 FROM --platform=${TARGETPLATFORM} alpine

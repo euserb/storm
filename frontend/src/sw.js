@@ -10,7 +10,7 @@
  */
 'use strict';
 
-const SHELL_CACHE = 'storm-shell-v1';
+const SHELL_CACHE = 'storm-shell-v2';
 const SETTINGS_CACHE = 'storm-settings';
 const SETTINGS_KEY = 'settings';
 
@@ -20,7 +20,12 @@ const apiPath = scope.pathname + 'api/';
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    // Drop app files cached by older versions of this worker
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('storm-shell') && k !== SHELL_CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 function isAppFile(request, url) {
@@ -34,7 +39,8 @@ async function staleWhileRevalidate(event, cacheKey) {
   const cache = await caches.open(SHELL_CACHE);
   const cached = await cache.match(cacheKey);
 
-  const network = fetch(event.request).then(response => {
+  // Bypass the browser's HTTP cache, so a rebuilt Storm is always picked up
+  const network = fetch(event.request.url, {cache: 'no-cache', credentials: 'same-origin'}).then(response => {
     if (response && response.ok && response.type === 'basic') {
       cache.put(cacheKey, response.clone()).catch(() => null);
     }

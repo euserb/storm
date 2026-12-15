@@ -197,7 +197,11 @@ func (api *Api) bindStatic(router *mux.Router, development bool) {
 		fileServer = http.StripPrefix(api.pathPrefix, fileServer)
 	}
 
-	router.Methods(http.MethodGet).Handler(fileServer)
+	// App files keep the same names between builds, so browsers must check for a new version every time
+	router.Methods(http.MethodGet).Handler(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		rw.Header().Set("Cache-Control", "no-cache")
+		fileServer.ServeHTTP(rw, r)
+	}))
 }
 
 // keyFromRequest attempts to locate the API key from the incoming request.
