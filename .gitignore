@@ -5,3 +5,6 @@ cmd/storm/storm
 frontend/node_modules
 frontend/.idea
 frontend/dist
+
+# Kiro specs and settings (local only)
+.kiro/
