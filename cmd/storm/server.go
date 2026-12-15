@@ -163,7 +163,7 @@ func (options *ServerOptions) Logger() (*zap.Logger, error) {
 
 // RunHandler serves plain HTTP on --listen and, when a certificate is configured, HTTPS on --tls-listen.
 // Both run at the same time; setting --listen to an empty value turns plain HTTP off.
-func (options *ServerOptions) RunHandler(ctx context.Context, log *zap.Logger, handler http.Handler) error {
+func (options *ServerOptions) RunHandler(ctx context.Context, log *zap.Logger, handler http.Handler, reloader *storm.CertReloader) error {
 	type listener struct {
 		server *http.Server
 		tls    bool
@@ -174,11 +174,7 @@ func (options *ServerOptions) RunHandler(ctx context.Context, log *zap.Logger, h
 		listeners = append(listeners, listener{server: &http.Server{Addr: options.Listen, Handler: handler}})
 	}
 
-	if options.TLSEnabled() {
-		reloader, err := storm.NewCertReloader(options.TLSCertFile, options.TLSKeyFile, log)
-		if err != nil {
-			return err
-		}
+	if reloader != nil {
 		listeners = append(listeners, listener{
 			server: &http.Server{
 				Addr:    options.TLSListen,
@@ -306,6 +302,15 @@ func Main() error {
 		log.Info("Running in development mode")
 	}
 
+	// Check the certificate before anything else starts, so a bad path fails fast and cleanly
+	var reloader *storm.CertReloader
+	if options.TLSEnabled() {
+		reloader, err = storm.NewCertReloader(options.TLSCertFile, options.TLSKeyFile, log.Named("tls"))
+		if err != nil {
+			return err
+		}
+	}
+
 	push, err := (&options.ServerOptions).PushService(log.Named("push"))
 	if err != nil {
 		return err
@@ -335,7 +340,7 @@ func Main() error {
 		api    = storm.New(apiLog, pool, (string)(*options.BasePath), options.ServerOptions.ApiKey, options.DevelopmentMode, apiOptions...)
 	)
 
-	return (&options.ServerOptions).RunHandler(ctx, apiLog, api)
+	return (&options.ServerOptions).RunHandler(ctx, apiLog, api, reloader)
 }
 
 func main() {
