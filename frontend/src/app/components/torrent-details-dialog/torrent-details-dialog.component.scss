@@ -2,7 +2,6 @@ $mobile: 750px;
 $touch: 44px;
 
 .t-head {
-  margin-bottom: .6rem;
 
   .t-name {
     font-size: 1rem;
@@ -54,6 +53,22 @@ $touch: 44px;
 .t-head {
   padding: .8rem 1rem .6rem;
   border-bottom: 1px solid var(--surface-d);
+
+  // Only take space when there is a message
+  ::ng-deep .p-messages:empty,
+  ::ng-deep p-messages:empty {
+    display: none;
+  }
+}
+
+// The summary already has its own spacing, so the tab content starts close under it
+:host ::ng-deep .t-sheet-body {
+  padding-top: .4rem;
+}
+
+// The tab bar color continues under the iPhone home indicator
+:host ::ng-deep .t-sheet-footer {
+  background: #2a323d;
 }
 
 .t-icon-button.p-button {
