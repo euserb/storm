@@ -8,6 +8,8 @@ The upstream files are unchanged.
 
 ## Added
 
+Changes made in December 2026 for Storm. These additions are licensed under the same GPL-2.0-or-later terms as the library.
+
 - `file_priorities.go`: `(*Client).SetTorrentFilePriorities(id string, priorities []int64) error`.
   - Deluge 2: `core.set_torrent_options([id], {"file_priorities": [...]})`
   - Deluge 1.3: `core.set_torrent_file_priorities(id, [...])`

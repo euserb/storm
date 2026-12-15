@@ -20,6 +20,10 @@
 
 See the [User Guide](_docs/USER_GUIDE.md) for a walkthrough of every feature.
 
+> This is a fork of [relvacode/storm](https://github.com/relvacode/storm). It adds moving torrents, per-file priorities, a torrent details view with editable options, folder suggestions and an iOS share-sheet shortcut.
+>
+> Storm is MIT licensed (see `LICENSE`). The bundled copy of [go-libdeluge](https://github.com/gdm85/go-libdeluge) in `third_party/go-libdeluge` is GPL-2.0-or-later (see its `LICENSE` and `PATCHES.md`). Storm upstream already depends on this library, so binaries and Docker images are distributed under the GPL terms; the source is this repository.
+
 #### Usage
 
 ```
