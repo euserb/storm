@@ -19,6 +19,11 @@ export class DeleteTorrentOverlayComponent {
 
   processing = false;
 
+  /** Number of torrents the buttons act on */
+  get count(): number {
+    return this.torrents ? this.torrents.length : 0;
+  }
+
   constructor(private api: ApiService) {
   }
 

@@ -247,12 +247,11 @@ export class SettingsDialogService {
 
   public open(): void {
     this.dialogService.open(SettingsDialogComponent, {
-      header: 'Settings',
-      showHeader: true,
-      closable: true,
+      showHeader: false,
+      closable: false,
       closeOnEscape: true,
       dismissableMask: true,
-      styleClass: 't-dialog-responsive t-dialog-fullscreen-mobile',
+      styleClass: 't-dialog-responsive t-sheet-dialog',
     });
   }
 }

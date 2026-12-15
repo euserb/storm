@@ -1,4 +1,6 @@
-<div class="t-settings" tEdgeSwipe (swipeClose)="ref.close()">
+<t-sheet title="Settings" closeLabel="Close" [back]="true" (closed)="ref.close()"
+         tEdgeSwipe (swipeClose)="ref.close()">
+<div class="t-settings">
 
   <!-- Display -->
   <section>
@@ -141,3 +143,4 @@
     </div>
   </section>
 </div>
+</t-sheet>
