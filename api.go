@@ -30,13 +30,34 @@ func appendSuffix(s, suffix string) string {
 	return fmt.Sprint(s, suffix)
 }
 
-func New(log *zap.Logger, pool *ConnectionPool, pathPrefix string, apiKey string, development bool) *Api {
+// Option configures optional parts of the Api.
+type Option func(api *Api)
+
+// WithPush enables the push notification endpoints.
+func WithPush(push *PushService) Option {
+	return func(api *Api) { api.push = push }
+}
+
+// WithShortcutLink sets the shared iCloud link of the Add to Storm shortcut shown in Settings.
+// Only https links are used.
+func WithShortcutLink(link string) Option {
+	return func(api *Api) {
+		if strings.HasPrefix(link, "https://") {
+			api.shortcutLink = link
+		}
+	}
+}
+
+func New(log *zap.Logger, pool *ConnectionPool, pathPrefix string, apiKey string, development bool, opts ...Option) *Api {
 	api := &Api{
 		pool:       pool,
 		pathPrefix: strings.TrimSuffix(pathPrefix, "/"),
 		apiKey:     apiKey,
 		log:        log,
 		router:     mux.NewRouter(),
+	}
+	for _, opt := range opts {
+		opt(api)
 	}
 
 	api.router.NotFoundHandler = api.httpNotFound()
@@ -49,6 +70,9 @@ type Api struct {
 	pool       *ConnectionPool
 	pathPrefix string
 	apiKey     string
+
+	push         *PushService
+	shortcutLink string
 
 	log    *zap.Logger
 	router *mux.Router
@@ -96,9 +120,16 @@ func (api *Api) httpNotFound() http.Handler {
 
 func (api *Api) templateContext() interface{} {
 	path := appendSuffix(api.pathPrefix, "/")
+	authRequired := "false"
+	if api.apiKey != "" {
+		authRequired = "true"
+	}
 	return map[string]string{
-		"BasePath":    path,
-		"BaseAPIPath": fmt.Sprint(path, "api/"),
+		"BasePath":     path,
+		"BaseAPIPath":  fmt.Sprint(path, "api/"),
+		"Version":      Version,
+		"AuthRequired": authRequired,
+		"ShortcutLink": api.shortcutLink,
 	}
 }
 
@@ -274,6 +305,12 @@ func (api *Api) bind(development bool) {
 		rw.WriteHeader(http.StatusOK)
 	})
 
+	// Not behind the API key check: expiring the key cookie is harmless
+	router.
+		Methods(http.MethodPost).
+		Path("/session/logout").
+		Handler(api.httpMiddlewareLog(http.HandlerFunc(api.httpLogout)))
+
 	apiRouter := router.NewRoute().Subrouter()
 	apiRouter.Use(api.httpMiddlewareLog)
 
@@ -385,6 +422,27 @@ func (api *Api) bind(development bool) {
 		Methods(http.MethodPut).
 		Path("/torrent/{id}/files/priority").
 		HandlerFunc(api.DelugeHandler(TorrentHandler(httpSetFilePriorities)))
+
+	apiRouter.
+		Methods(http.MethodGet).
+		Path("/push").
+		HandlerFunc(handle(api.httpPushStatus))
+	apiRouter.
+		Methods(http.MethodPost).
+		Path("/push/subscriptions").
+		HandlerFunc(handle(api.httpPushSubscribe))
+	apiRouter.
+		Methods(http.MethodPatch).
+		Path("/push/subscriptions").
+		HandlerFunc(handle(api.httpPushOptions))
+	apiRouter.
+		Methods(http.MethodPost).
+		Path("/push/unsubscribe").
+		HandlerFunc(handle(api.httpPushUnsubscribe))
+	apiRouter.
+		Methods(http.MethodPost).
+		Path("/push/test").
+		HandlerFunc(api.DelugeHandler(api.httpPushTest))
 
 	apiRouter.
 		Methods(http.MethodGet).

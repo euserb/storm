@@ -2,17 +2,20 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
-	deluge "github.com/gdm85/go-libdeluge"
-	"github.com/jessevdk/go-flags"
-	storm "github.com/relvacode/storm"
-	"go.uber.org/zap"
 	"net/http"
 	"os"
 	"os/signal"
 	"strings"
 	"syscall"
 	"time"
+
+	deluge "github.com/gdm85/go-libdeluge"
+	"github.com/jessevdk/go-flags"
+	storm "github.com/relvacode/storm"
+	"github.com/relvacode/storm/webpush"
+	"go.uber.org/zap"
 )
 
 func signalContext(ctx context.Context) context.Context {
@@ -61,6 +64,85 @@ type ServerOptions struct {
 	BasePath        *Path  `long:"base-path" required:"true" default:"/" env:"STORM_BASE_PATH" description:"Respond to requests from this base URL path"`
 	ApiKey          string `long:"api-key" env:"STORM_API_KEY" description:"Set the password required to access the API (enables authentication)"`
 	DevelopmentMode bool   `long:"dev-mode" env:"DEV_MODE" description:"Run in development mode"`
+
+	TLSCertFile string `long:"tls-cert" env:"TLS_CERT_FILE" description:"PEM certificate chain file. Serve HTTPS when set together with --tls-key"`
+	TLSKeyFile  string `long:"tls-key" env:"TLS_KEY_FILE" description:"PEM private key file for --tls-cert"`
+
+	DataDir         string `long:"data-dir" env:"STORM_DATA_DIR" description:"Directory for persistent data (push subscriptions and generated VAPID keys). Push notifications are off when neither this nor VAPID keys are set"`
+	VAPIDPublicKey  string `long:"vapid-public-key" env:"VAPID_PUBLIC_KEY" description:"VAPID public key (base64url). Generated in the data directory when not set"`
+	VAPIDPrivateKey string `long:"vapid-private-key" env:"VAPID_PRIVATE_KEY" description:"VAPID private key (base64url) for --vapid-public-key"`
+	VAPIDSubject    string `long:"vapid-subject" env:"VAPID_SUBJECT" default:"https://github.com/relvacode/storm" description:"Contact URL or mailto: address sent to push services"`
+
+	ShortcutLink string `long:"shortcut-link" env:"STORM_SHORTCUT_LINK" description:"Shared iCloud link (https://www.icloud.com/shortcuts/...) of the Add to Storm shortcut, offered in Settings on iPhone and iPad"`
+}
+
+// Validate checks options that must be set together.
+func (options *ServerOptions) Validate() error {
+	switch {
+	case options.TLSCertFile != "" && options.TLSKeyFile == "":
+		return fmt.Errorf("--tls-key (TLS_KEY_FILE) is required when --tls-cert (TLS_CERT_FILE) is set")
+	case options.TLSCertFile == "" && options.TLSKeyFile != "":
+		return fmt.Errorf("--tls-cert (TLS_CERT_FILE) is required when --tls-key (TLS_KEY_FILE) is set")
+	case options.VAPIDPublicKey != "" && options.VAPIDPrivateKey == "":
+		return fmt.Errorf("--vapid-private-key (VAPID_PRIVATE_KEY) is required when --vapid-public-key (VAPID_PUBLIC_KEY) is set")
+	case options.VAPIDPublicKey == "" && options.VAPIDPrivateKey != "":
+		return fmt.Errorf("--vapid-public-key (VAPID_PUBLIC_KEY) is required when --vapid-private-key (VAPID_PRIVATE_KEY) is set")
+	case options.ShortcutLink != "" && !strings.HasPrefix(options.ShortcutLink, "https://"):
+		return fmt.Errorf("--shortcut-link (STORM_SHORTCUT_LINK) must be an https:// URL")
+	}
+	return nil
+}
+
+// TLSEnabled reports whether HTTPS is configured.
+func (options *ServerOptions) TLSEnabled() bool {
+	return options.TLSCertFile != "" && options.TLSKeyFile != ""
+}
+
+// PushService builds the push service, or returns nil when push notifications are not configured.
+func (options *ServerOptions) PushService(log *zap.Logger) (*storm.PushService, error) {
+	if options.DataDir != "" {
+		if err := storm.PrepareDataDir(options.DataDir); err != nil {
+			return nil, err
+		}
+	}
+
+	var keys webpush.VAPIDKeys
+	switch {
+	case options.VAPIDPublicKey != "":
+		keys = webpush.VAPIDKeys{Public: options.VAPIDPublicKey, Private: options.VAPIDPrivateKey}
+		if err := keys.Validate(); err != nil {
+			return nil, fmt.Errorf("invalid VAPID keys: %w", err)
+		}
+	case options.DataDir != "":
+		var err error
+		keys, err = storm.LoadOrCreateVAPIDKeys(options.DataDir)
+		if err != nil {
+			return nil, err
+		}
+	default:
+		return nil, nil
+	}
+
+	if options.DataDir == "" {
+		return nil, fmt.Errorf("--data-dir (STORM_DATA_DIR) is required to store push subscriptions")
+	}
+	store, err := storm.OpenSubscriptionStore(options.DataDir, log)
+	if err != nil {
+		return nil, err
+	}
+
+	return &storm.PushService{
+		Store: store,
+		Sender: &storm.VAPIDSender{
+			Client:  &http.Client{Timeout: 30 * time.Second},
+			Keys:    keys,
+			Subject: options.VAPIDSubject,
+		},
+		PublicKey:   keys.Public,
+		BasePath:    strings.TrimSuffix(string(*options.BasePath), "/") + "/",
+		Log:         log,
+		RetryDelays: []time.Duration{2 * time.Second, 4 * time.Second, 8 * time.Second},
+	}, nil
 }
 
 func (options *ServerOptions) Logger() (*zap.Logger, error) {
@@ -87,11 +169,28 @@ func (options *ServerOptions) RunHandler(ctx context.Context, log *zap.Logger, h
 		}
 	)
 
+	scheme := "HTTP"
+	if options.TLSEnabled() {
+		reloader, err := storm.NewCertReloader(options.TLSCertFile, options.TLSKeyFile, log)
+		if err != nil {
+			return err
+		}
+		server.TLSConfig = &tls.Config{
+			MinVersion:     tls.VersionTLS12,
+			GetCertificate: reloader.GetCertificate,
+		}
+		scheme = "HTTPS"
+	}
+
 	go func() {
+		if options.TLSEnabled() {
+			errors <- server.ListenAndServeTLS("", "")
+			return
+		}
 		errors <- server.ListenAndServe()
 	}()
 
-	log.Info(fmt.Sprintf("Ready to serve HTTP connections on %s%s", options.Listen, *options.BasePath))
+	log.Info(fmt.Sprintf("Ready to serve %s connections on %s%s", scheme, options.Listen, *options.BasePath))
 
 	defer close(errors)
 
@@ -166,6 +265,10 @@ func Main() error {
 
 	defer log.Sync()
 
+	if err := (&options.ServerOptions).Validate(); err != nil {
+		return err
+	}
+
 	ctx := signalContext(context.Background())
 
 	pool := (&options.DelugeOptions).Pool(log.Named("pool"))
@@ -175,9 +278,33 @@ func Main() error {
 		log.Info("Running in development mode")
 	}
 
+	push, err := (&options.ServerOptions).PushService(log.Named("push"))
+	if err != nil {
+		return err
+	}
+
+	apiOptions := []storm.Option{storm.WithShortcutLink(options.ShortcutLink)}
+	if push != nil {
+		apiOptions = append(apiOptions, storm.WithPush(push))
+
+		notifier := &storm.Notifier{
+			Push:     push,
+			Pool:     pool,
+			Interval: 10 * time.Second,
+			Log:      log.Named("notifier"),
+		}
+		go notifier.Run(ctx)
+		log.Info("Push notifications enabled")
+		if !options.TLSEnabled() {
+			log.Info("Push notifications only work when Storm is reached over HTTPS (here or through a reverse proxy)")
+		}
+	} else {
+		log.Info("Push notifications disabled (set STORM_DATA_DIR to enable them)")
+	}
+
 	var (
 		apiLog = log.Named("api")
-		api    = storm.New(apiLog, pool, (string)(*options.BasePath), options.ServerOptions.ApiKey, options.DevelopmentMode)
+		api    = storm.New(apiLog, pool, (string)(*options.BasePath), options.ServerOptions.ApiKey, options.DevelopmentMode, apiOptions...)
 	)
 
 	return (&options.ServerOptions).RunHandler(ctx, apiLog, api)

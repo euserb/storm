@@ -8,6 +8,7 @@ RUN npm run build
 FROM --platform=${BUILDPLATFORM} golang:alpine as compiler
 ARG TARGETOS
 ARG TARGETARCH
+ARG VERSION=dev
 ENV CGO_ENABLED=0
 
 WORKDIR /go/src/storm
@@ -15,7 +16,7 @@ WORKDIR /go/src/storm
 COPY . .
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w" github.com/relvacode/storm/cmd/storm
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w -X github.com/relvacode/storm.Version=${VERSION}" github.com/relvacode/storm/cmd/storm
 
 
 FROM --platform=${TARGETPLATFORM} alpine
